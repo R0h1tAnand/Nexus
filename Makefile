@@ -63,7 +63,7 @@ web-build:
 	cd web && NEXT_PUBLIC_NEXUS_MODE=demo pnpm build
 
 web-lint:
-	cd web && pnpm lint && pnpm exec tsc --noEmit
+	cd web && pnpm lint && pnpm exec next typegen && pnpm exec tsc --noEmit
 
 api-dev:
 	uvicorn nexus.api:app --reload --port 8000

@@ -5,15 +5,15 @@
 
 locals {
   light_hosts = {
-    dc01  = { role = "domain-controller",       size = "Standard_B2s", windows = true,  ip = "10.20.0.10" }
-    ws01  = { role = "workstation-foothold",     size = "Standard_B2s", windows = true,  ip = "10.20.0.20" }
-    fs01  = { role = "file-server",              size = "Standard_B2s", windows = true,  ip = "10.20.0.30" }
-    lnx01 = { role = "linux-services",           size = "Standard_B1s", windows = false, ip = "10.20.0.40" }
+    dc01  = { role = "domain-controller", size = "Standard_B2s", windows = true, ip = "10.20.0.10" }
+    ws01  = { role = "workstation-foothold", size = "Standard_B2s", windows = true, ip = "10.20.0.20" }
+    fs01  = { role = "file-server", size = "Standard_B2s", windows = true, ip = "10.20.0.30" }
+    lnx01 = { role = "linux-services", size = "Standard_B1s", windows = false, ip = "10.20.0.40" }
   }
 
   full_extra_hosts = {
-    ws02 = { role = "workstation",               size = "Standard_B2s", windows = true, ip = "10.20.0.21" }
-    dc02 = { role = "child-domain-controller",   size = "Standard_B2s", windows = true, ip = "10.20.0.11" }
+    ws02 = { role = "workstation", size = "Standard_B2s", windows = true, ip = "10.20.0.21" }
+    dc02 = { role = "child-domain-controller", size = "Standard_B2s", windows = true, ip = "10.20.0.11" }
   }
 
   hosts = var.lab_profile == "full" ? merge(local.light_hosts, local.full_extra_hosts) : local.light_hosts
@@ -35,13 +35,13 @@ resource "azurerm_network_interface" "host" {
 }
 
 resource "azurerm_windows_virtual_machine" "host" {
-  for_each            = { for k, v in local.hosts : k => v if v.windows }
-  name                = "nexus-${each.key}"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  size                = each.value.size
-  admin_username      = var.admin_username
-  admin_password      = var.admin_password
+  for_each              = { for k, v in local.hosts : k => v if v.windows }
+  name                  = "nexus-${each.key}"
+  resource_group_name   = var.resource_group_name
+  location              = var.location
+  size                  = each.value.size
+  admin_username        = var.admin_username
+  admin_password        = var.admin_password
   network_interface_ids = [azurerm_network_interface.host[each.key].id]
 
   os_disk {
@@ -62,12 +62,12 @@ resource "azurerm_windows_virtual_machine" "host" {
 }
 
 resource "azurerm_linux_virtual_machine" "host" {
-  for_each            = { for k, v in local.hosts : k => v if !v.windows }
-  name                = "nexus-${each.key}"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  size                = each.value.size
-  admin_username      = var.admin_username
+  for_each              = { for k, v in local.hosts : k => v if !v.windows }
+  name                  = "nexus-${each.key}"
+  resource_group_name   = var.resource_group_name
+  location              = var.location
+  size                  = each.value.size
+  admin_username        = var.admin_username
   network_interface_ids = [azurerm_network_interface.host[each.key].id]
 
   admin_ssh_key {

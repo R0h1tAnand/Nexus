@@ -24,16 +24,16 @@ resource "azurerm_resource_group" "nexus" {
   location = var.location
 
   tags = {
-    project     = "nexus"
-    purpose     = "intentionally-vulnerable-ad-lab"
-    destroy_by  = "manual-only"
+    project    = "nexus"
+    purpose    = "intentionally-vulnerable-ad-lab"
+    destroy_by = "manual-only"
   }
 }
 
 module "network" {
   source              = "./modules/network"
   resource_group_name = azurerm_resource_group.nexus.name
-  location             = azurerm_resource_group.nexus.location
+  location            = azurerm_resource_group.nexus.location
 }
 
 module "lab_hosts" {

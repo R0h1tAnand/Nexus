@@ -2,11 +2,10 @@
 
 ### Enterprise Adversary Simulation & Purple-Team Validation Platform
 
-[![CI](https://github.com/OWNER/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/nexus/actions/workflows/ci.yml)
+[![CI](https://github.com/R0h1tAnand/Nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/R0h1tAnand/Nexus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](web/package.json)
-*(badges use an `OWNER/nexus` placeholder — update once pushed to your own GitHub repo)*
 
 **NEXUS measures whether your defensive stack actually caught the attack — not just whether the attack worked.**
 
