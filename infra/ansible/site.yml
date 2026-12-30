@@ -1,0 +1,47 @@
+---
+# NEXUS vulnerable AD lab — master playbook.
+#
+# Order matters: the domain must exist before anything can join it, and
+# accounts/ACLs/delegation/ADCS misconfigurations must exist before the
+# defensive stack and benign-noise generator start producing "normal"
+# telemetry for them to stand out against.
+
+- name: Stand up the forest root domain controller
+  hosts: domain_controllers
+  roles:
+    - domain-controller
+
+- name: Join workstations and file servers to the domain
+  hosts: workstations:file_servers
+  roles:
+    - domain-join
+
+- name: Apply intentional AD misconfigurations (the lab's whole point)
+  hosts: domain_controllers
+  roles:
+    - vuln-ad-config
+
+- name: Stand up AD Certificate Services with a vulnerable template (ESC1)
+  hosts: domain_controllers
+  roles:
+    - adcs
+
+- name: Configure the file server's shares and GPP-style artifacts
+  hosts: file_servers
+  roles:
+    - file-server
+
+- name: Provision Linux infrastructure (Samba share, internal service)
+  hosts: linux_hosts
+  roles:
+    - linux-services
+
+- name: Install the defensive monitoring stack on every Windows host
+  hosts: windows
+  roles:
+    - defensive-stack
+
+- name: Start the benign enterprise-activity generator
+  hosts: workstations
+  roles:
+    - benign-noise

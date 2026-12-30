@@ -1,0 +1,28 @@
+<Sysmon schemaversion="4.90">
+  <!--
+    Tuned for the NEXUS lab's bundled Sigma rules
+    (fixtures/sigma_rules/) — in particular: process creation (event 1,
+    needed for Kerberoast/AS-REP/PtH tooling signatures), network
+    connections (event 3), file creation (event 11, for the 'collection'
+    scenario step), and named-pipe creation (event 17/18, for the DCOM
+    MMC20.Application lateral-movement detection).
+
+    This deliberately mirrors the known real-world coverage gap this
+    lab's sample report surfaces: WMI (event activity under WmiPrvSE.exe)
+    and DCOM named-pipe events are logged locally but intentionally left
+    OUT of the Wazuh forwarding allowlist on WS02 in the 'light' profile,
+    so `nexus detect validate` has real forwarding gaps to find — see
+    docs/ATTACK_COVERAGE.md.
+  -->
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude" />
+    <NetworkConnect onmatch="exclude" />
+    <FileCreate onmatch="include">
+      <TargetFilename condition="contains">Finance$</TargetFilename>
+    </FileCreate>
+    <PipeEvent onmatch="exclude" />
+    <RegistryEvent onmatch="exclude">
+      <TargetObject condition="contains">msDS-AllowedToActOnBehalfOfOtherIdentity</TargetObject>
+    </RegistryEvent>
+  </EventFiltering>
+</Sysmon>

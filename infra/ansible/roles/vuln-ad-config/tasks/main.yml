@@ -1,0 +1,71 @@
+---
+# The whole point of this lab: a curated, documented set of realistic AD
+# misconfigurations, each one matched to a scenario step in
+# src/nexus/engine/scenarios/*.yml and to a detection rule in
+# fixtures/sigma_rules/. Every task here is named after the weakness it
+# introduces so the lab is self-documenting.
+
+- name: "[Kerberoasting] Register an SPN on svc_sql (makes it Kerberoastable)"
+  ansible.windows.win_shell: |
+    Set-ADUser -Identity svc_sql -ServicePrincipalNames @{Add="{{ item.spn }}"}
+  loop: "{{ nexus_service_accounts_with_spn }}"
+
+- name: "[AS-REP Roasting] Disable Kerberos pre-authentication on svc_backup"
+  ansible.windows.win_shell: |
+    Set-ADAccountControl -Identity {{ item }} -DoesNotRequirePreAuth $true
+  loop: "{{ nexus_asrep_roastable_accounts }}"
+
+- name: "[ACL misconfiguration] Add svc_sql + svc_backup to the nested 'SQL Admins' group"
+  microsoft.ad.group:
+    name: "SQL Admins"
+    scope: global
+    members:
+      add:
+        - svc_sql
+        - svc_backup
+    state: present
+
+- name: "[ACL misconfiguration] Grant 'SQL Admins' GenericAll on the domain object (the classic BloodHound finding)"
+  ansible.windows.win_shell: |
+    $domainDN = (Get-ADDomain).DistinguishedName
+    $sid = (Get-ADGroup "SQL Admins").SID
+    $acl = Get-Acl "AD:\$domainDN"
+    $identity = [System.Security.Principal.IdentityReference] $sid
+    $rule = New-Object System.DirectoryServices.ActiveDirectoryAccessRule(
+      $identity, "GenericAll", "Allow"
+    )
+    $acl.AddAccessRule($rule)
+    Set-Acl -Path "AD:\$domainDN" -AclObject $acl
+
+- name: "[Delegation] Configure svc_sql for unconstrained delegation (legacy/over-privileged service account)"
+  ansible.windows.win_shell: |
+    Set-ADAccountControl -Identity svc_sql -TrustedForDelegation $true
+
+- name: "[Delegation] Enable Resource-Based Constrained Delegation target on FS01's computer object"
+  ansible.windows.win_shell: |
+    $attackerSid = (Get-ADComputer -Filter {Name -eq "WS02"}).SID
+    if ($attackerSid) {
+      $sddl = "O:BAD:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;$attackerSid)"
+      Set-ADComputer -Identity FS01 -PrincipalsAllowedToDelegateToAccount (Get-ADComputer WS02)
+    }
+  ignore_errors: true # WS02 only exists in the 'full' profile; harmless no-op on 'light'
+
+- name: "[Weak GPO] Create a Group Policy Preferences XML with an embedded (reversibly-encrypted) local-admin password"
+  ansible.windows.win_template:
+    src: gpp_groups.xml.j2
+    dest: "C:\\Windows\\SYSVOL\\sysvol\\{{ nexus_domain_name }}\\Policies\\{{ nexus_gpp_guid }}\\Machine\\Preferences\\Groups\\Groups.xml"
+  vars:
+    nexus_gpp_guid: "{31B2F340-016D-11D2-945F-00C04FB984F9}"
+  ignore_errors: true # directory layout varies by DC build; best-effort illustrative artifact
+
+- name: "[Over-privileged service account] Add svc_sql to local Administrators on WS02 and FS01"
+  ansible.windows.win_group_membership:
+    name: Administrators
+    members:
+      - "{{ nexus_domain_netbios }}\\svc_sql"
+    state: present
+  delegate_to: "{{ item }}"
+  loop:
+    - fs01
+    - ws02
+  ignore_errors: true # ws02 only present in the 'full' profile

@@ -1,0 +1,55 @@
+---
+# Installs Sysmon + a Windows Event Forwarding subscription on every
+# Windows host, and the Wazuh agent to forward both Sysmon and Windows
+# Security log events to the Wazuh manager (deployed separately — see
+# docker-compose.yml / the Wazuh all-in-one container). Zeek and Suricata
+# run on the network's span/mirror point (the lab's gateway/Linux host —
+# see monitor_tasks.yml in linux-services) rather than per-endpoint.
+
+- name: Download Sysmon
+  ansible.windows.win_get_url:
+    url: https://download.sysinternals.com/files/Sysmon.zip
+    dest: "C:\\Windows\\Temp\\Sysmon.zip"
+
+- name: Extract Sysmon
+  community.windows.win_unzip:
+    src: "C:\\Windows\\Temp\\Sysmon.zip"
+    dest: "C:\\Windows\\Temp\\Sysmon"
+
+- name: Deploy the SwiftOnSecurity-derived Sysmon config (tuned for this lab's detection rules)
+  ansible.windows.win_template:
+    src: sysmon-config.xml.j2
+    dest: "C:\\Windows\\Temp\\sysmonconfig.xml"
+
+- name: Install Sysmon with the lab config
+  ansible.windows.win_command: >
+    C:\Windows\Temp\Sysmon\Sysmon64.exe -accepteula -i C:\Windows\Temp\sysmonconfig.xml
+  args:
+    creates: "C:\\Windows\\Sysmon64.exe"
+
+- name: Configure Windows Event Forwarding subscription (subscription manager = Wazuh/WEC collector)
+  ansible.windows.win_regedit:
+    path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\EventForwarding\SubscriptionManager
+    name: "1"
+    data: "Server=http://{{ nexus_wec_collector | default('10.20.0.10') }}:5985/wsman/SubscriptionManager/WEC,Refresh=60"
+    type: string
+
+- name: Enable the WinRM listener required for WEF/Wazuh
+  ansible.windows.win_shell: |
+    winrm quickconfig -q
+    Enable-PSRemoting -Force
+  ignore_errors: true
+
+- name: Install the Wazuh agent
+  ansible.windows.win_package:
+    path: "{{ nexus_wazuh_agent_msi_url | default('https://packages.wazuh.com/4.x/windows/wazuh-agent-4.7.msi') }}"
+    arguments: "/q WAZUH_MANAGER='{{ nexus_wazuh_manager | default('10.50.0.5') }}'"
+    state: present
+  ignore_errors: true # network-dependent download; safe no-op if unreachable in an air-gapped lab
+
+- name: Start the Wazuh agent service
+  ansible.windows.win_service:
+    name: WazuhSvc
+    state: started
+    start_mode: auto
+  ignore_errors: true

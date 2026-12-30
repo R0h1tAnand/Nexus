@@ -1,0 +1,19 @@
+---
+- name: Join host to the domain
+  microsoft.ad.membership:
+    dns_domain_name: "{{ nexus_domain_name }}"
+    domain_admin_user: "administrator@{{ nexus_domain_name }}"
+    domain_admin_password: "{{ nexus_domain_admin_password }}"
+    state: domain
+    reboot: true
+
+- name: Wait for WinRM after domain-join reboot
+  ansible.builtin.wait_for_connection:
+    delay: 20
+    timeout: 300
+
+- name: Install Sysmon prerequisites (7-Zip, for unpacking release archives)
+  ansible.windows.win_chocolatey:
+    name: 7zip
+    state: present
+  ignore_errors: true # best-effort; defensive-stack role installs Sysmon itself

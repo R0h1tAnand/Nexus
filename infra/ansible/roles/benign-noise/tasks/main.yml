@@ -1,0 +1,32 @@
+---
+# "Generating normal enterprise activity is just as important as generating
+# attacks" — it tunes detections and lets the matcher (and a human analyst)
+# distinguish real suspicious activity from ordinary domain operations.
+# This installs a small scheduled task that runs the bundled PowerShell
+# noise generator on a loop.
+
+- name: Deploy the benign-activity generator script
+  ansible.windows.win_template:
+    src: benign_noise.ps1.j2
+    dest: "C:\\NexusLab\\benign_noise.ps1"
+
+- name: Ensure the destination directory exists
+  ansible.windows.win_file:
+    path: "C:\\NexusLab"
+    state: directory
+
+- name: Register a scheduled task to run the noise generator every 10 minutes
+  community.windows.win_scheduled_task:
+    name: NexusBenignNoiseGenerator
+    description: "Generates realistic benign enterprise activity for detection tuning (NEXUS lab)"
+    actions:
+      - path: powershell.exe
+        arguments: "-NoProfile -ExecutionPolicy Bypass -File C:\\NexusLab\\benign_noise.ps1"
+    triggers:
+      - type: time
+        repetition:
+          interval: PT10M
+        start_boundary: "2026-01-01T00:00:00"
+    username: SYSTEM
+    state: present
+    enabled: true

@@ -1,0 +1,69 @@
+---
+# Promotes the host to a forest-root (or child, per nexus_domain_role) Active
+# Directory Domain Controller and seeds the base OU/user/group structure the
+# rest of the roles (vuln-ad-config, adcs, file-server) build misconfigurations on top of.
+
+- name: Install AD-DS and DNS Windows features
+  ansible.windows.win_feature:
+    name:
+      - AD-Domain-Services
+      - DNS
+      - RSAT-AD-PowerShell
+      - RSAT-ADDS
+    state: present
+    include_management_tools: true
+  register: adds_feature
+
+- name: Promote forest root domain controller
+  microsoft.ad.domain:
+    dns_domain_name: "{{ nexus_domain_name }}"
+    domain_netbios_name: "{{ nexus_domain_netbios }}"
+    safe_mode_password: "{{ nexus_domain_admin_password }}"
+    reboot: true
+  when: nexus_domain_role | default('forest_root') == 'forest_root'
+
+- name: Promote child domain controller (full profile only)
+  microsoft.ad.domain_child:
+    dns_domain_name: "{{ nexus_child_domain_name }}"
+    parent_domain_name: "{{ nexus_domain_name }}"
+    domain_admin_user: "administrator@{{ nexus_domain_name }}"
+    domain_admin_password: "{{ nexus_domain_admin_password }}"
+    safe_mode_password: "{{ nexus_domain_admin_password }}"
+    reboot: true
+  when: nexus_domain_role | default('') == 'child_domain'
+
+- name: Wait for WinRM to come back after promotion reboot
+  ansible.builtin.wait_for_connection:
+    delay: 30
+    timeout: 600
+
+- name: Create base organizational units
+  microsoft.ad.ou:
+    name: "{{ item }}"
+    path: "{{ nexus_base_dn }}"
+    state: present
+  loop:
+    - "NEXUS-Users"
+    - "NEXUS-Computers"
+    - "NEXUS-ServiceAccounts"
+    - "NEXUS-Groups"
+
+- name: Create standard domain user accounts
+  microsoft.ad.user:
+    name: "{{ item.name }}"
+    path: "OU=NEXUS-Users,{{ nexus_base_dn }}"
+    password: "{{ item.password }}"
+    state: present
+    enabled: true
+    password_never_expires: true
+    user_cannot_change_password: true
+  loop: "{{ nexus_standard_users }}"
+  no_log: true
+
+- name: Create nested privileged group (SQL Admins) — the GenericAll-on-domain misconfiguration lives in vuln-ad-config
+  microsoft.ad.group:
+    name: "SQL Admins"
+    scope: global
+    category: security
+    path: "OU=NEXUS-Groups,{{ nexus_base_dn }}"
+    state: present

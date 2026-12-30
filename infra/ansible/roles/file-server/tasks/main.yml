@@ -1,0 +1,35 @@
+---
+- name: Create data directories for the file shares
+  ansible.windows.win_file:
+    path: "C:\\Shares\\{{ item }}"
+    state: directory
+  loop:
+    - Finance
+    - IT
+    - Public
+
+- name: Seed sample sensitive files (collection-stage target for nexus.engine's 'collection' step)
+  ansible.windows.win_copy:
+    content: "NEXUS lab sample file — {{ item }} — not real data."
+    dest: "C:\\Shares\\Finance\\{{ item }}"
+  loop:
+    - Q4_Forecast.xlsx
+    - Payroll_2024.xlsx
+    - Board_Minutes.docx
+
+- name: Share Finance$ as a hidden administrative-style share (over-permissive, intentional)
+  ansible.windows.win_share:
+    name: "Finance$"
+    path: "C:\\Shares\\Finance"
+    full: "Domain Users"
+    state: present
+
+- name: Share IT and Public normally
+  ansible.windows.win_share:
+    name: "{{ item }}"
+    path: "C:\\Shares\\{{ item }}"
+    read: "Domain Users"
+    state: present
+  loop:
+    - IT
+    - Public

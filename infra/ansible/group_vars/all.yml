@@ -1,0 +1,20 @@
+---
+# Shared variables across every role. Credentials here are intentionally
+# weak/published — this is a disposable, lab-only environment (see the
+# repo's SECURITY.md). Never reuse them anywhere else.
+
+nexus_base_dn: "DC={{ nexus_domain_name.split('.') | join(',DC=') }}"
+
+nexus_standard_users:
+  - { name: jsmith, password: "Summer2024!", description: "Helpdesk — the assumed-breach foothold account" }
+  - { name: svc_sql, password: "SqlServ1ce!", description: "SQL service account — Kerberoastable" }
+  - { name: svc_backup, password: "Backup2023!", description: "Backup service account — AS-REP roastable (no pre-auth)" }
+  - { name: adunn, password: "Winter2024!", description: "Finance — regular user, generates benign noise" }
+  - { name: bpatel, password: "Spring2024!", description: "IT — regular user, generates benign noise" }
+
+nexus_service_accounts_with_spn:
+  - account: svc_sql
+    spn: "MSSQLSvc/fs01.{{ nexus_domain_name }}:1433"
+
+nexus_asrep_roastable_accounts:
+  - svc_backup

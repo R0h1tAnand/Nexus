@@ -1,0 +1,62 @@
+# NEXUS vulnerable AD lab — local provider (VirtualBox by default, libvirt supported).
+#
+# Two profiles, selected via `NEXUS_LAB_PROFILE` (defaults to "light" — fits
+# 16-32GB RAM):
+#   light: DC01 (2GB) + WS01 (2GB) + FS01 (2GB) + LNX01 (1GB)            =  7GB
+#   full:  light + WS02 + a child domain controller (DC02)              = ~11GB
+#
+# `vagrant up` provisions via the Ansible roles in ../ansible/. See
+# ../../docs/LAB_SETUP.md for prerequisites (Windows evaluation ISOs/boxes,
+# VirtualBox or libvirt, and enough RAM for the chosen profile).
+
+require "yaml"
+
+PROFILE = ENV.fetch("NEXUS_LAB_PROFILE", "light")
+NETWORK_PREFIX = "10.20.0"
+
+# host_suffix => [hostname, box, memory_mb, cpus, role]
+LIGHT_HOSTS = {
+  10 => ["dc01",  "gusztavvargadr/windows-server",   2048, 2, "domain-controller"],
+  20 => ["ws01",  "gusztavvargadr/windows-11",       2048, 2, "workstation-foothold"],
+  30 => ["fs01",  "gusztavvargadr/windows-server",   2048, 2, "file-server"],
+  40 => ["lnx01", "generic/ubuntu2204",               1024, 1, "linux-services"],
+}
+
+FULL_EXTRA_HOSTS = {
+  21 => ["ws02",  "gusztavvargadr/windows-11",       2048, 2, "workstation"],
+  11 => ["dc02",  "gusztavvargadr/windows-server",   2048, 2, "child-domain-controller"],
+}
+
+hosts = LIGHT_HOSTS.dup
+hosts.merge!(FULL_EXTRA_HOSTS) if PROFILE == "full"
+
+Vagrant.configure("2") do |config|
+  hosts.each do |suffix, (name, box, memory, cpus, role)|
+    config.vm.define name do |node|
+      node.vm.box = box
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: "#{NETWORK_PREFIX}.#{suffix}"
+
+      node.vm.provider "virtualbox" do |vb|
+        vb.memory = memory
+        vb.cpus = cpus
+        vb.name = "nexus-#{name}"
+      end
+      node.vm.provider "libvirt" do |lv|
+        lv.memory = memory
+        lv.cpus = cpus
+      end
+
+      # Ansible runs once, after every node is up (see the trigger below),
+      # not per-node, so cross-host facts (e.g. the DC's IP for domain-join)
+      # are available to every role.
+    end
+  end
+
+  config.trigger.after :up, type: :hook do |trigger|
+    trigger.only_on = hosts.values.map(&:first).last
+    trigger.run = {
+      inline: "ansible-playbook -i ../ansible/inventory/#{PROFILE}.ini ../ansible/site.yml"
+    }
+  end
+end

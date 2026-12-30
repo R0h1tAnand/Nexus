@@ -1,0 +1,41 @@
+# NEXUS lab — benign enterprise-activity generator.
+#
+# Produces ordinary-looking domain operations (auth, file access, discovery
+# commands run by IT, print/share browsing) so detection rules can be tuned
+# against a believable false-positive baseline rather than a silent network.
+# This is intentionally the *same category* of command some attack steps
+# use (e.g. `net group`, SMB share access) — the point is that volume,
+# timing, account, and context distinguish the two, which is exactly what
+# a tuned Sigma rule / SIEM correlation search should do.
+
+$users = @("adunn", "bpatel")
+$shares = @("\\fs01\IT", "\\fs01\Public")
+
+function Invoke-BenignDiscovery {
+    # Ordinary IT-staff discovery commands — same binaries the Kerberoast/
+    # discovery scenario steps use, run by a legitimate account, at normal
+    # volume, against non-privileged targets.
+    net group "Domain Users" /domain | Out-Null
+    Get-ADUser -Filter "Department -eq 'IT'" -ErrorAction SilentlyContinue | Out-Null
+}
+
+function Invoke-BenignFileAccess {
+    foreach ($share in $shares) {
+        Get-ChildItem -Path $share -ErrorAction SilentlyContinue | Out-Null
+    }
+}
+
+function Invoke-BenignAuth {
+    # Simulates routine interactive logons from regular users (distinct from
+    # the lateral-movement scenario's service-account logons).
+    foreach ($user in $users) {
+        Write-EventLog -LogName Application -Source "NEXUS-BenignNoise" `
+            -EventId 9001 -EntryType Information `
+            -Message "Simulated routine authentication for $user (benign baseline activity)." `
+            -ErrorAction SilentlyContinue
+    }
+}
+
+Invoke-BenignDiscovery
+Invoke-BenignFileAccess
+Invoke-BenignAuth

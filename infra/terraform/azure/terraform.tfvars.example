@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and fill in, or pass via
+# TF_VAR_admin_password / -var on the CLI instead of committing secrets.
+
+lab_profile    = "light"
+location       = "eastus"
+admin_username = "nexusadmin"
+# admin_password = "Set-A-Strong-Password-Here!"

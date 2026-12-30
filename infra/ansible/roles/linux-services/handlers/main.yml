@@ -1,0 +1,14 @@
+---
+- name: restart smbd
+  ansible.builtin.systemd:
+    name: smbd
+    state: restarted
+  become: true
+
+- name: reload systemd and start internal service
+  ansible.builtin.systemd:
+    daemon_reload: true
+    name: nexus-internal-service
+    state: started
+    enabled: true
+  become: true

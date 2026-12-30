@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Illustrative Group Policy Preferences artifact: historically, cpassword
+  here carried a reversibly-encrypted local admin password using Microsoft's
+  published AES key (MS14-025 / CVE-2014-1812). Modern Windows refuses to
+  apply a GPP cpassword, so this file is for red-team/detection-engineering
+  illustration and for exercising the T1552.006 Sigma rule
+  (fixtures/sigma_rules/windows_credential_access.yml), not a working
+  credential — it is intentionally the publicly-known placeholder, not a
+  secret.
+-->
+<Groups clsid="{3125E937-EB16-4b4c-9934-544FC6D24D26}">
+  <User clsid="{DF5F1855-51E5-4d24-8B1A-D9BDE98BA1D1}"
+        name="Administrator (built-in)"
+        image="2" changed="2026-01-15 09:00:00" uid="{GUID-PLACEHOLDER}">
+    <Properties action="U" newName="" fullName="" description="NEXUS lab local admin reset"
+                cpassword="j1Uyj3Vx8TY9LtLZil2uAuZkFQA/4latT76ZwgdHdhw"
+                changeLogon="0" noChange="1" neverExpires="1" acctDisabled="0"
+                userName="Administrator"/>
+  </User>
+</Groups>

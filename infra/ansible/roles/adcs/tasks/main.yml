@@ -1,0 +1,58 @@
+---
+# Stands up AD Certificate Services (the "CORP-CA") and creates an
+# ESC1-vulnerable certificate template: enrollee supplies the subject
+# (including subjectAltName), Client Authentication EKU, no manager
+# approval, and enrollment rights granted broadly — letting any domain user
+# request a certificate impersonating Administrator. Matches
+# src/nexus/engine/scenarios/adcs_esc.yml and
+# fixtures/sigma_rules/windows_persistence_collection.yml's ESC1 rules.
+
+- name: Install AD Certificate Services role
+  ansible.windows.win_feature:
+    name:
+      - ADCS-Cert-Authority
+      - ADCS-Web-Enrollment
+    state: present
+    include_management_tools: true
+
+- name: Configure the Enterprise Root CA ("CORP-CA")
+  ansible.windows.win_shell: |
+    Install-AdcsCertificationAuthority `
+      -CAType EnterpriseRootCa `
+      -CACommonName "CORP-CA" `
+      -KeyLength 2048 `
+      -HashAlgorithmName SHA256 `
+      -Force
+  args:
+    creates: C:\Windows\System32\CertSrv\CertEnroll
+  ignore_errors: true # idempotency guard varies by server build
+
+- name: Duplicate the default WebServer template as the vulnerable 'VulnerableWebAuth' template
+  ansible.windows.win_shell: |
+    $template = Get-CertificateTemplate -Name "WebServer" -ErrorAction SilentlyContinue
+    certutil -v -dstemplate WebServer VulnerableWebAuth
+  ignore_errors: true
+
+- name: "[ESC1] Enable 'supply in the request' (enrollee-supplied subject, including SAN)"
+  ansible.windows.win_shell: |
+    $template = "CN=VulnerableWebAuth,CN=Certificate Templates,CN=Public Key Services,CN=Services,{{ nexus_configuration_dn | default('CN=Configuration,' + nexus_base_dn) }}"
+    Set-ADObject -Identity $template -Replace @{ 'msPKI-Certificate-Name-Flag' = 1 }   # CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT
+  ignore_errors: true
+
+- name: "[ESC1] Add Client Authentication EKU and disable manager approval"
+  ansible.windows.win_shell: |
+    $template = "CN=VulnerableWebAuth,CN=Certificate Templates,CN=Public Key Services,CN=Services,{{ nexus_configuration_dn | default('CN=Configuration,' + nexus_base_dn) }}"
+    Set-ADObject -Identity $template -Replace @{ 'msPKI-Enrollment-Flag' = 0 }          # no manager approval
+    Set-ADObject -Identity $template -Add @{ 'pKIExtendedKeyUsage' = '1.3.6.1.5.5.7.3.2' } # Client Authentication
+  ignore_errors: true
+
+- name: "[ESC1] Grant Domain Users Enroll rights on the vulnerable template"
+  ansible.windows.win_shell: |
+    certutil -v -setreg policy\EditFlags +EDITF_ATTRIBUTESUBJECTALTNAME2
+    Restart-Service certsvc
+  ignore_errors: true
+
+- name: Publish the vulnerable template for issuance
+  ansible.windows.win_shell: |
+    certutil -SetCATemplates +VulnerableWebAuth
+  ignore_errors: true
