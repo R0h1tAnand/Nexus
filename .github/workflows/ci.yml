@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, type-check, test, sample report)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package (all extras)
+        run: pip install -e ".[all]"
+
+      - name: Ruff lint
+        run: ruff check src/ tests/ scripts/
+
+      - name: Ruff format check
+        run: ruff format --check src/ tests/ scripts/
+
+      - name: mypy
+        run: mypy src/nexus
+
+      - name: pytest
+        run: pytest tests/ -v --cov=nexus --cov-report=term-missing
+
+      - name: CLI smoke test (nexus --help)
+        run: nexus --help
+
+      - name: Build the sample report end-to-end (nexus demo)
+        run: nexus demo
+
+      - name: Export web demo fixtures
+        run: python scripts/export_web_fixtures.py
+
+      - name: Upload web fixtures (consumed by the web job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-fixtures
+          path: web/public/fixtures/
+          retention-days: 1
+
+  web:
+    name: Web (lint, type-check, build)
+    runs-on: ubuntu-latest
+    needs: backend
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download web demo fixtures
+        uses: actions/download-artifact@v4
+        with:
+          name: web-fixtures
+          path: web/public/fixtures/
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type-check
+        run: pnpm exec tsc --noEmit
+
+      - name: Build (demo mode, Vercel-equivalent)
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_NEXUS_MODE: demo
+
+  ansible-lint:
+    name: Infra (Ansible syntax check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML and validate every Ansible/Vagrant YAML file parses
+        run: |
+          pip install pyyaml
+          python - <<'EOF'
+          import sys
+          from pathlib import Path
+          import yaml
+
+          failed = False
+          for path in Path("infra").rglob("*.yml"):
+              try:
+                  list(yaml.safe_load_all(path.read_text()))
+              except yaml.YAMLError as exc:
+                  print(f"FAILED: {path}: {exc}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          EOF
+
+  terraform-fmt:
+    name: Infra (Terraform format check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: terraform fmt -check
+        run: terraform fmt -check -recursive infra/terraform/

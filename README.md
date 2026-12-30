@@ -2,6 +2,12 @@
 
 ### Enterprise Adversary Simulation & Purple-Team Validation Platform
 
+[![CI](https://github.com/OWNER/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/nexus/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](web/package.json)
+*(badges use an `OWNER/nexus` placeholder — update once pushed to your own GitHub repo)*
+
 **NEXUS measures whether your defensive stack actually caught the attack — not just whether the attack worked.**
 
 Most red-team labs stop at "we got Domain Admin." NEXUS goes further: it runs a full
@@ -119,6 +125,16 @@ fixtures/    — sample BloodHound graph, recorded telemetry, sample campaign + 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, and
 [docs/ATTACK_COVERAGE.md](docs/ATTACK_COVERAGE.md) for the ATT&CK technique matrix this
 project covers.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — module map, data flow, design rationale
+- [docs/LAB_SETUP.md](docs/LAB_SETUP.md) — deploying the vulnerable AD lab (Vagrant / Azure)
+- [docs/SCENARIO_AUTHORING.md](docs/SCENARIO_AUTHORING.md) — writing a new ATT&CK-mapped campaign
+- [docs/DETECTION_AUTHORING.md](docs/DETECTION_AUTHORING.md) — writing Sigma rules + detection fixtures
+- [docs/ATTACK_COVERAGE.md](docs/ATTACK_COVERAGE.md) — full technique coverage matrix
+- [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, conventions, PR checklist
+- [SECURITY.md](SECURITY.md) — safety/legal ground rules for this intentionally vulnerable lab
 
 ## Built on
 
