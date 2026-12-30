@@ -50,9 +50,7 @@ def _events_for_step(step: ScenarioStep, events: list[TelemetryEvent]) -> list[T
     ]
 
 
-def match_step(
-    step: ScenarioStep, events: list[TelemetryEvent], run_started_at: datetime | None = None
-) -> Detection:
+def match_step(step: ScenarioStep, events: list[TelemetryEvent], run_started_at: datetime | None = None) -> Detection:
     """Determine the detection verdict for a single executed step.
 
     ``run_started_at`` enables offset-based MTTD math for fixture-replayed
@@ -101,15 +99,16 @@ def match_step(
         detection.notes = "Sigma rule matched but did not escalate to an alert (check alerting thresholds)."
     else:
         detection.verdict = DetectionVerdict.FORWARDED
-        detection.notes = (
-            "Event reached the SIEM but no detection rule fired for it — a detection-content gap."
-        )
+        detection.notes = "Event reached the SIEM but no detection rule fired for it — a detection-content gap."
 
     # MTTD only makes sense once a detection actually fired (DETECTED/ALERTED) —
     # a forwarded-but-unmatched or logged-only event was never "detected".
     detecting_events = [e for e in matched if e.sigma_matches] if sigma_hits else []
     if detecting_events:
-        earliest = min(detecting_events, key=lambda e: e.offset_seconds if e.offset_seconds is not None else float("inf"))
+        earliest = min(
+            detecting_events,
+            key=lambda e: e.offset_seconds if e.offset_seconds is not None else float("inf"),
+        )
         step_offset = _step_offset_seconds(step, run_started_at) if run_started_at else None
 
         if earliest.offset_seconds is not None and step_offset is not None:
@@ -127,7 +126,8 @@ def match_step(
                 detection.mttd_seconds = max(0.0, round((det_ts - exec_ts).total_seconds(), 1))
 
     if sigma_hits:
-        rule_names = [get_rule(rid).get("title", rid) for rid in sigma_hits if get_rule(rid)]
+        rules = [get_rule(rid) for rid in sigma_hits]
+        rule_names = [rule.get("title", rid) for rid, rule in zip(sigma_hits, rules, strict=True) if rule is not None]
         if rule_names:
             detection.notes = f"Matched: {', '.join(rule_names)}. {detection.notes}".strip()
 

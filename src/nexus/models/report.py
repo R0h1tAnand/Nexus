@@ -4,7 +4,7 @@ the generated HTML/PDF reports, and the Next.js dashboard.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 
@@ -40,7 +40,7 @@ class CampaignReport(BaseModel):
     report_id: str
     run_id: str
     scenario_name: str
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     disclaimer: str = (
         "Results below are illustrative output of a lab run against bundled fixtures "
         "or a disposable lab environment. They are not a claim about any production "

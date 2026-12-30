@@ -65,8 +65,7 @@ def load_full_attack_bundle(cache_dir: Path | None = None) -> list[Technique]:
         from mitreattack.stix20 import MitreAttackData
     except ImportError as exc:  # pragma: no cover
         raise RuntimeError(
-            "mitreattack-python is required for load_full_attack_bundle(); "
-            "install with `pip install nexus-ptv[all]`"
+            "mitreattack-python is required for load_full_attack_bundle(); install with `pip install nexus-ptv[all]`"
         ) from exc
 
     cache_dir = cache_dir or (FIXTURES_DIR / "attack" / ".cache")

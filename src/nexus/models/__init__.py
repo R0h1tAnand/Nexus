@@ -12,7 +12,7 @@ from nexus.models.graph import (
     GraphNode,
     RemediationSuggestion,
 )
-from nexus.models.report import CampaignReport, Finding, IOC, ScorecardRow
+from nexus.models.report import IOC, CampaignReport, Finding, ScorecardRow
 from nexus.models.scenario import (
     CampaignRun,
     ExecutorKind,

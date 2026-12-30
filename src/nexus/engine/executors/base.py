@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import abc
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 @dataclass
@@ -19,8 +19,8 @@ class ExecutionResult:
     success: bool
     stdout: str = ""
     stderr: str = ""
-    started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    finished_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    finished_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     raw_response: dict | None = None
     error: str | None = None
 
@@ -50,7 +50,7 @@ class Executor(abc.ABC):
         Backends may override this to replay a recorded fixture transcript
         instead (see ``engine.runner`` for how fixtures are looked up).
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return ExecutionResult(
             success=True,
             stdout=f"[dry-run] {self.name} would execute step '{step.step_id}' "

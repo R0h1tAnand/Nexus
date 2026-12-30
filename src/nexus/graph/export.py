@@ -11,9 +11,7 @@ from nexus.models.graph import AttackGraphReport
 def to_cytoscape_elements(report: AttackGraphReport) -> dict:
     """Cytoscape.js elements JSON: {nodes: [...], edges: [...]}."""
     path_node_ids = {nid for path in report.paths for nid in path.nodes}
-    path_edge_keys = {
-        (e.source, e.target, e.relationship) for path in report.paths for e in path.edges
-    }
+    path_edge_keys = {(e.source, e.target, e.relationship) for path in report.paths for e in path.edges}
 
     nodes = [
         {

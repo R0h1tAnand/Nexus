@@ -16,7 +16,7 @@ from nexus.graph.export import to_summary_dict
 from nexus.models.attack import CoverageEntry, NavigatorLayer
 from nexus.models.detection import DetectionSummary
 from nexus.models.graph import AttackGraphReport
-from nexus.models.report import CampaignReport, Finding, IOC
+from nexus.models.report import IOC, CampaignReport, Finding
 from nexus.models.scenario import CampaignRun, StepStatus
 from nexus.report.scorecard import build_scorecard
 
@@ -184,7 +184,11 @@ def render_pdf(report: CampaignReport) -> bytes:
     return HTML(string=html).write_pdf()
 
 
-def save_report(report: CampaignReport, formats: tuple[str, ...] = ("json", "html"), out_dir: Path | None = None) -> dict[str, Path]:
+def save_report(
+    report: CampaignReport,
+    formats: tuple[str, ...] = ("json", "html"),
+    out_dir: Path | None = None,
+) -> dict[str, Path]:
     out_dir = out_dir or GENERATED_REPORTS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     paths: dict[str, Path] = {}

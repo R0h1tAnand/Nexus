@@ -4,19 +4,19 @@ stack see what the adversary-simulation engine did?
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class DetectionVerdict(str, Enum):
+class DetectionVerdict(StrEnum):
     """Per-technique outcome, ordered worst → best."""
 
-    MISSED = "missed"              # Not logged anywhere
-    LOGGED_ONLY = "logged_only"    # Raw event exists but was not forwarded
-    FORWARDED = "forwarded"        # Reached the SIEM but no rule matched
-    DETECTED = "detected"          # A Sigma rule matched the forwarded event
-    ALERTED = "alerted"            # Detection escalated to an actual alert
+    MISSED = "missed"  # Not logged anywhere
+    LOGGED_ONLY = "logged_only"  # Raw event exists but was not forwarded
+    FORWARDED = "forwarded"  # Reached the SIEM but no rule matched
+    DETECTED = "detected"  # A Sigma rule matched the forwarded event
+    ALERTED = "alerted"  # Detection escalated to an actual alert
 
 
 class TelemetryEvent(BaseModel):
@@ -31,7 +31,7 @@ class TelemetryEvent(BaseModel):
     sigma_matches: list[str] = Field(default_factory=list)
     alert_ids: list[str] = Field(default_factory=list)
     offset_seconds: float | None = Field(
-        None,
+        default=None,
         description=(
             "Fixture-replay only: seconds since campaign start, used instead of the "
             "absolute `timestamp` so MTTD math stays sane when a dry-run replays at "
@@ -58,13 +58,11 @@ class Detection(BaseModel):
 
     detected_at: str | None = None
     mttd_seconds: float | None = Field(
-        None, description="Mean-time-to-detect: detected_at - executed_at, if detected"
+        default=None, description="Mean-time-to-detect: detected_at - executed_at, if detected"
     )
 
     expected_sources: list[str] = Field(default_factory=list)
-    missing_sources: list[str] = Field(
-        default_factory=list, description="Expected event sources that produced nothing"
-    )
+    missing_sources: list[str] = Field(default_factory=list, description="Expected event sources that produced nothing")
     notes: str = ""
 
     @property
@@ -91,11 +89,7 @@ class DetectionSummary(BaseModel):
 
     @property
     def detected_count(self) -> int:
-        return sum(
-            1
-            for d in self.detections
-            if d.verdict in (DetectionVerdict.DETECTED, DetectionVerdict.ALERTED)
-        )
+        return sum(1 for d in self.detections if d.verdict in (DetectionVerdict.DETECTED, DetectionVerdict.ALERTED))
 
     @property
     def coverage_pct(self) -> float:
@@ -113,8 +107,4 @@ class DetectionSummary(BaseModel):
     @property
     def gaps(self) -> list[Detection]:
         """Techniques that executed but produced no detection (the headline finding)."""
-        return [
-            d
-            for d in self.detections
-            if d.verdict in (DetectionVerdict.MISSED, DetectionVerdict.LOGGED_ONLY)
-        ]
+        return [d for d in self.detections if d.verdict in (DetectionVerdict.MISSED, DetectionVerdict.LOGGED_ONLY)]

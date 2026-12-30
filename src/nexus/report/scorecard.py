@@ -31,7 +31,10 @@ def build_scorecard(
         ScorecardRow(
             assessment="Domain enumeration",
             result="Completed" if discovery_ok else "Partial",
-            detail=f"{sum(1 for s in discovery_steps if s.status == StepStatus.SUCCESS)}/{len(discovery_steps)} discovery steps succeeded",
+            detail=(
+                f"{sum(1 for s in discovery_steps if s.status == StepStatus.SUCCESS)}/"
+                f"{len(discovery_steps)} discovery steps succeeded"
+            ),
         )
     )
 
@@ -41,7 +44,10 @@ def build_scorecard(
         ScorecardRow(
             assessment="Privilege escalation",
             result="Successful" if privesc_ok else "Not achieved",
-            detail=f"{sum(1 for s in privesc_steps if s.status == StepStatus.SUCCESS)}/{len(privesc_steps)} credential-access/privesc steps succeeded",
+            detail=(
+                f"{sum(1 for s in privesc_steps if s.status == StepStatus.SUCCESS)}/"
+                f"{len(privesc_steps)} credential-access/privesc steps succeeded"
+            ),
         )
     )
 
@@ -68,12 +74,20 @@ def build_scorecard(
     )
 
     coverage = detection_summary.coverage_pct
-    siem_result = "Fully successful" if coverage >= 90 else "Partially successful" if coverage >= 40 else "Largely unsuccessful"
+    if coverage >= 90:
+        siem_result = "Fully successful"
+    elif coverage >= 40:
+        siem_result = "Partially successful"
+    else:
+        siem_result = "Largely unsuccessful"
     rows.append(
         ScorecardRow(
             assessment="SIEM detection",
             result=siem_result,
-            detail=f"{detection_summary.detected_count}/{len(detection_summary.detections)} techniques detected or alerted ({coverage}% coverage)",
+            detail=(
+                f"{detection_summary.detected_count}/{len(detection_summary.detections)} "
+                f"techniques detected or alerted ({coverage}% coverage)"
+            ),
         )
     )
 
@@ -91,8 +105,7 @@ def build_scorecard(
             assessment="Remediation recommendations",
             result="Generated",
             detail=(
-                f"{len(graph_report.remediations)} attack-path remediations + "
-                f"{len(gaps)} detection-gap recommendations"
+                f"{len(graph_report.remediations)} attack-path remediations + {len(gaps)} detection-gap recommendations"
                 if graph_report
                 else f"{len(gaps)} detection-gap recommendations"
             ),

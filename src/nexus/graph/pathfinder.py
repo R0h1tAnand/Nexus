@@ -53,7 +53,6 @@ def find_paths_from_foothold(
     revisits up to max_depth so multiple distinct routes are surfaced).
     """
     adjacency = _build_adjacency(edges)
-    node_by_id = {n.object_id: n for n in nodes}
     targets = {n.object_id for n in nodes if n.highly_privileged and n.object_id != foothold_id}
 
     paths: list[AttackPath] = []

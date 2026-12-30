@@ -12,18 +12,16 @@ class GraphNode(BaseModel):
     display_name: str
     properties: dict = Field(default_factory=dict)
     highly_privileged: bool = False
-    owned: bool = Field(False, description="Marked as compromised/foothold in the current run")
+    owned: bool = Field(default=False, description="Marked as compromised/foothold in the current run")
 
 
 class GraphEdge(BaseModel):
     source: str
     target: str
     relationship: str = Field(..., description="MemberOf, GenericAll, AdminTo, HasSession, ...")
-    technique_id: str | None = Field(None, description="ATT&CK technique this edge is abused via")
-    cost: float = Field(1.0, description="Lower = easier/cheaper to abuse")
-    detectability: float = Field(
-        0.5, ge=0.0, le=1.0, description="0 = silent, 1 = highly likely to be logged"
-    )
+    technique_id: str | None = Field(default=None, description="ATT&CK technique this edge is abused via")
+    cost: float = Field(default=1.0, description="Lower = easier/cheaper to abuse")
+    detectability: float = Field(default=0.5, ge=0.0, le=1.0, description="0 = silent, 1 = highly likely to be logged")
 
 
 class AttackPath(BaseModel):

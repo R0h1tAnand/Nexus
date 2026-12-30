@@ -26,11 +26,10 @@ class SliverExecutor(Executor):
         if self._client is not None:
             return self._client
         try:
-            from sliver import SliverClient, SliverClientConfig  # type: ignore
+            from sliver import SliverClient, SliverClientConfig
         except ImportError as exc:
             raise RuntimeError(
-                "sliver-py is not installed. Install with `pip install sliver-py` "
-                "to use the Sliver executor backend."
+                "sliver-py is not installed. Install with `pip install sliver-py` to use the Sliver executor backend."
             ) from exc
         config = SliverClientConfig.parse_config_file(self.settings.config_path)
         self._client = SliverClient(config)
@@ -44,7 +43,7 @@ class SliverExecutor(Executor):
             return False
 
     def _find_session_for_host(self, client, target_host: str):
-        sessions = client.sessions()  # type: ignore[attr-defined]
+        sessions = client.sessions()
         for session in sessions:
             if target_host.lower() in getattr(session, "Hostname", "").lower():
                 return session
@@ -68,7 +67,7 @@ class SliverExecutor(Executor):
             return ExecutionResult(success=False, error="Step has no command for Sliver executor.")
 
         try:
-            interactive = client.interact_session(session.ID)  # type: ignore[attr-defined]
+            interactive = client.interact_session(session.ID)
             result = interactive.execute(command, [])
             output = result.Stdout.decode(errors="replace") if result.Stdout else ""
             return ExecutionResult(success=True, stdout=output, raw_response={"status": result.Status})

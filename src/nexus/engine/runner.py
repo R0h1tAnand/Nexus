@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from nexus.config import FIXTURES_DIR
@@ -65,31 +65,25 @@ def run_campaign(
     )
 
     fixture = _load_fixture_transcript(scenario.scenario_id) if dry_run else None
-    base_time = datetime.now(timezone.utc)
+    base_time = datetime.now(UTC)
     global_inputs = inputs or {}
 
     for step in scenario.ordered_steps():
         step.inputs = {**global_inputs, **step.inputs}
 
         # A step whose dependency failed is skipped, not silently run.
-        if any(
-            dep_step.status != StepStatus.SUCCESS
-            for dep_step in run.steps
-            if dep_step.step_id in step.depends_on
-        ):
+        if any(dep_step.status != StepStatus.SUCCESS for dep_step in run.steps if dep_step.step_id in step.depends_on):
             step.status = StepStatus.SKIPPED
             run.steps.append(step)
             continue
 
         step.status = StepStatus.RUNNING
-        step.started_at = datetime.now(timezone.utc)
+        step.started_at = datetime.now(UTC)
 
         if dry_run:
-            result = (
-                _replay_step_from_fixture(step.step_id, fixture, base_time)
-                if fixture
-                else get_executor(step.executor).dry_run(step)
-            )
+            result = _replay_step_from_fixture(step.step_id, fixture, base_time) if fixture else None
+            if result is None:
+                result = get_executor(step.executor).dry_run(step)
         else:
             result = get_executor(step.executor).execute(step)
 
@@ -100,7 +94,7 @@ def run_campaign(
         step.status = StepStatus.SUCCESS if result.success else StepStatus.FAILED
         run.steps.append(step)
 
-    run.finished_at = datetime.now(timezone.utc)
+    run.finished_at = datetime.now(UTC)
     return run
 
 

@@ -85,10 +85,12 @@ def lab_restore(name: str) -> str:
 
 def lab_status() -> dict:
     """Best-effort status check, used by the FastAPI Lab endpoint / CLI."""
-    status = {"vagrant_available": shutil.which("vagrant") is not None,
-              "terraform_available": shutil.which("terraform") is not None,
-              "vagrant_dir_exists": VAGRANT_DIR.exists(),
-              "terraform_dir_exists": TERRAFORM_DIR.exists()}
+    status: dict[str, object] = {
+        "vagrant_available": shutil.which("vagrant") is not None,
+        "terraform_available": shutil.which("terraform") is not None,
+        "vagrant_dir_exists": VAGRANT_DIR.exists(),
+        "terraform_dir_exists": TERRAFORM_DIR.exists(),
+    }
     if status["vagrant_available"] and VAGRANT_DIR.exists():
         proc = subprocess.run(["vagrant", "status"], cwd=VAGRANT_DIR, capture_output=True, text=True, check=False)
         status["vagrant_status"] = proc.stdout

@@ -20,9 +20,7 @@ class ElasticCollector(Collector):
     def __init__(self, settings: ElasticSettings):
         self.settings = settings
         headers = {"Authorization": f"ApiKey {settings.api_key}"} if settings.api_key else {}
-        self._client = httpx.Client(
-            base_url=settings.url, verify=settings.verify_tls, headers=headers, timeout=10.0
-        )
+        self._client = httpx.Client(base_url=settings.url, verify=settings.verify_tls, headers=headers, timeout=10.0)
 
     def is_available(self) -> bool:
         try:

@@ -25,9 +25,7 @@ def test_paths_are_sorted_by_ascending_cost():
 
 def test_remediations_reference_edges_present_in_paths():
     report = analyze_from_fixture()
-    all_edge_keys = {
-        (e.source, e.target, e.relationship) for path in report.paths for e in path.edges
-    }
+    all_edge_keys = {(e.source, e.target, e.relationship) for path in report.paths for e in path.edges}
     for remediation in report.remediations:
         key = (remediation.edge.source, remediation.edge.target, remediation.edge.relationship)
         assert key in all_edge_keys

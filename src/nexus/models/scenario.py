@@ -5,13 +5,13 @@ expect telemetry to show when it runs).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ExecutorKind(str, Enum):
+class ExecutorKind(StrEnum):
     CALDERA = "caldera"
     SLIVER = "sliver"
     ATOMIC = "atomic"
@@ -20,7 +20,7 @@ class ExecutorKind(str, Enum):
     MANUAL = "manual"
 
 
-class StepStatus(str, Enum):
+class StepStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     SUCCESS = "success"
@@ -55,9 +55,9 @@ class ScenarioStep(BaseModel):
     executor: ExecutorKind = ExecutorKind.CALDERA
     target_host: str = Field(..., description="Logical host alias within the lab topology")
     ability_ref: str | None = Field(
-        None, description="Backend-specific reference: Caldera ability GUID, Atomic test id, etc."
+        default=None, description="Backend-specific reference: Caldera ability GUID, Atomic test id, etc."
     )
-    command: str | None = Field(None, description="Raw command/module for impacket/netexec executors")
+    command: str | None = Field(default=None, description="Raw command/module for impacket/netexec executors")
     inputs: dict[str, str] = Field(default_factory=dict)
     depends_on: list[str] = Field(default_factory=list, description="step_ids that must succeed first")
     telemetry_expectation: TelemetryExpectation = Field(default_factory=TelemetryExpectation)
@@ -109,7 +109,7 @@ class CampaignRun(BaseModel):
     scenario_id: str
     scenario_name: str
     dry_run: bool = True
-    started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     finished_at: datetime | None = None
     steps: list[ScenarioStep] = Field(default_factory=list)
 

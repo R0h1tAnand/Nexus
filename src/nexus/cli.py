@@ -38,6 +38,7 @@ app.add_typer(engine_app, name="engine")
 
 # --------------------------------------------------------------------------- campaign
 
+
 @campaign_app.command("list")
 def campaign_list() -> None:
     """List available scenario definitions."""
@@ -72,7 +73,9 @@ def campaign_run(
         color = {"success": "green", "failed": "red", "skipped": "yellow"}.get(step.status.value, "white")
         table.add_row(step.name, step.technique_id, step.target_host, f"[{color}]{step.status.value}[/{color}]")
     console.print(table)
-    console.print(f"\n[bold]{run.success_count}/{run.total_count}[/bold] steps succeeded. Run ID: [cyan]{run.run_id}[/cyan]")
+    console.print(
+        f"\n[bold]{run.success_count}/{run.total_count}[/bold] steps succeeded. Run ID: [cyan]{run.run_id}[/cyan]"
+    )
 
     if save:
         path = save_run(run)
@@ -81,18 +84,23 @@ def campaign_run(
 
 # --------------------------------------------------------------------------- graph
 
+
 @graph_app.command("analyze")
 def graph_analyze(
     fixture: bool = typer.Option(True, "--fixture/--live", help="Use the bundled sample graph vs. a live Neo4j."),
     max_paths: int = typer.Option(10, help="Maximum ranked paths to display."),
 ) -> None:
     """Find ranked attack paths from an assumed-breach foothold to high-value targets."""
-    from nexus.graph.pathfinder import analyze_from_fixture
+    if fixture:
+        from nexus.graph.pathfinder import analyze_from_fixture
 
-    if not fixture:
-        console.print("[yellow]Live Neo4j analysis requires a running instance configured in nexus.yml. "
-                       "Falling back to fixture for this command.[/yellow]")
-    report = analyze_from_fixture(max_paths=max_paths)
+        report = analyze_from_fixture(max_paths=max_paths)
+    else:
+        from nexus.config import get_settings
+        from nexus.graph.live import analyze_live
+
+        console.print("[yellow]Querying live Neo4j...[/yellow]")
+        report = analyze_live(get_settings().graph.neo4j, max_paths=max_paths)
 
     console.print(f"[bold]Foothold:[/bold] {report.foothold}")
     console.print(f"[bold]High-value targets:[/bold] {', '.join(report.high_value_targets)}\n")
@@ -112,6 +120,7 @@ def graph_analyze(
 
 # --------------------------------------------------------------------------- detect
 
+
 @detect_app.command("validate")
 def detect_validate(
     run_id: str | None = typer.Option(None, help="Validate a specific saved run; defaults to replaying fresh."),
@@ -119,8 +128,8 @@ def detect_validate(
     fixture: bool = typer.Option(True, "--fixture/--live", help="Use recorded telemetry vs. a live SIEM collector."),
 ) -> None:
     """Validate detection coverage for a campaign run against telemetry."""
-    from nexus.config import FIXTURES_DIR
-    from nexus.detect.collectors.fixture import FixtureCollector
+    from nexus.config import FIXTURES_DIR, get_settings
+    from nexus.detect.collectors.base import Collector
     from nexus.detect.matcher import validate_campaign
     from nexus.engine import load_scenario, run_campaign
     from nexus.models.scenario import CampaignRun
@@ -129,9 +138,25 @@ def detect_validate(
         run_path = FIXTURES_DIR / "generated" / f"{run_id}.json"
         run = CampaignRun(**json.loads(run_path.read_text()))
     else:
-        run = run_campaign(load_scenario(scenario), dry_run=True)
+        run = run_campaign(load_scenario(scenario), dry_run=fixture)
 
-    collector = FixtureCollector() if fixture else FixtureCollector()  # live collectors wired via nexus.yml
+    collector: Collector
+    if fixture:
+        from nexus.detect.collectors.fixture import FixtureCollector
+
+        collector = FixtureCollector()
+    else:
+        settings = get_settings()
+        backend = settings.detect.default_siem
+        console.print(f"[yellow]Querying live {backend} collector...[/yellow]")
+        if backend == "elastic":
+            from nexus.detect.collectors.elastic import ElasticCollector
+
+            collector = ElasticCollector(settings.detect.elastic)
+        else:
+            from nexus.detect.collectors.wazuh import WazuhCollector
+
+            collector = WazuhCollector(settings.detect.wazuh)
     events = collector.fetch_events()
     summary = validate_campaign(run, events)
 
@@ -140,7 +165,13 @@ def detect_validate(
     table.add_column("Step")
     table.add_column("Verdict")
     table.add_column("MTTD (s)")
-    verdict_colors = {"missed": "red", "logged_only": "red", "forwarded": "yellow", "detected": "green", "alerted": "bold green"}
+    verdict_colors = {
+        "missed": "red",
+        "logged_only": "red",
+        "forwarded": "yellow",
+        "detected": "green",
+        "alerted": "bold green",
+    }
     for d in summary.detections:
         color = verdict_colors.get(d.verdict.value, "white")
         table.add_row(d.technique_id, d.step_id, f"[{color}]{d.verdict.value}[/{color}]", str(d.mttd_seconds or "—"))
@@ -158,6 +189,7 @@ def detect_validate(
 
 
 # --------------------------------------------------------------------------- report
+
 
 @report_app.command("build")
 def report_build(
@@ -195,6 +227,7 @@ def report_build(
 
 # --------------------------------------------------------------------------- lab
 
+
 @lab_app.command("up")
 def lab_up(
     provider: str = typer.Option("vagrant", help="vagrant | terraform"),
@@ -231,6 +264,7 @@ def lab_destroy(provider: str = typer.Option("vagrant", help="vagrant | terrafor
 
 # --------------------------------------------------------------------------- engine
 
+
 @engine_app.command("status")
 def engine_status() -> None:
     """Show reachability of every configured adversary-emulation backend."""
@@ -246,6 +280,7 @@ def engine_status() -> None:
 
 
 # --------------------------------------------------------------------------- demo
+
 
 @app.command("demo")
 def demo() -> None:
@@ -269,13 +304,17 @@ def demo() -> None:
     console.print(f"[green]✓[/green] Ran campaign '{s.name}': {run.success_count}/{run.total_count} steps succeeded")
 
     graph_report = analyze_from_fixture()
-    console.print(f"[green]✓[/green] Attack-path analysis: {len(graph_report.paths)} paths found, "
-                  f"{len(graph_report.remediations)} remediations suggested")
+    console.print(
+        f"[green]✓[/green] Attack-path analysis: {len(graph_report.paths)} paths found, "
+        f"{len(graph_report.remediations)} remediations suggested"
+    )
 
     events = FixtureCollector().fetch_events()
     summary = validate_campaign(run, events)
-    console.print(f"[green]✓[/green] Detection validation: {summary.coverage_pct}% coverage, "
-                  f"{len(summary.gaps)} gaps found, mean MTTD {summary.mean_mttd_seconds}s")
+    console.print(
+        f"[green]✓[/green] Detection validation: {summary.coverage_pct}% coverage, "
+        f"{len(summary.gaps)} gaps found, mean MTTD {summary.mean_mttd_seconds}s"
+    )
 
     report = build_report(run, summary, graph_report)
     paths = save_report(report, formats=("html", "json"))
