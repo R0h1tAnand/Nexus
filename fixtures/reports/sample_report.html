@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEXUS Report — Assumed Breach: Foothold to Domain Admin</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#121820; --border:#232c38; --text:#e6edf3; --muted:#8b98a5;
+          --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#3fb950; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;
+         margin:0; padding:0; line-height:1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .disclaimer { background: #1c2128; border-left: 3px solid var(--med); padding: 12px 16px; border-radius: 4px;
+                color: var(--muted); font-size: 13px; margin: 20px 0; }
+  h2 { font-size: 19px; margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .kpi .val { font-size: 26px; font-weight: 700; }
+  .kpi .lbl { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .sev-critical { background: rgba(248,81,73,.15); color: var(--crit); }
+  .sev-high { background: rgba(240,136,62,.15); color: var(--high); }
+  .sev-medium { background: rgba(210,153,34,.15); color: var(--med); }
+  .sev-low { background: rgba(88,166,255,.15); color: var(--low); }
+  .sev-info { background: rgba(63,185,80,.15); color: var(--info); }
+  .finding { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .finding h3 { margin: 0 0 6px; font-size: 15px; }
+  .finding ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .finding .rec { margin-top: 8px; font-size: 13px; color: var(--accent); }
+  .muted { color: var(--muted); }
+  code { background: #1c2128; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NEXUS — Adversary Simulation &amp; Detection Validation Report</h1>
+    <div class="sub">Assumed Breach: Foothold to Domain Admin · Run <code>run-650b5b3c41</code> · Generated 2026-12-30 09:15:56.033334+00:00</div>
+  </header>
+
+  <div class="disclaimer">⚠️ Results below are illustrative output of a lab run against bundled fixtures or a disposable lab environment. They are not a claim about any production environment's actual security posture.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="val">94.1%</div><div class="lbl">Attack steps executed</div></div>
+    <div class="kpi"><div class="val">47.1%</div><div class="lbl">Detection coverage</div></div>
+    <div class="kpi"><div class="val">25.4s</div><div class="lbl">Mean time to detect</div></div>
+    <div class="kpi"><div class="val">6</div><div class="lbl">Detection gaps</div></div>
+  </div>
+
+  <h2>Executive Scorecard</h2>
+  <table>
+    <thead><tr><th>Assessment</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody>
+    
+      <tr><td>Initial foothold</td><td><strong>Successful</strong></td><td class="muted">Assumed-breach start: Assumed Breach: Foothold to Domain Admin</td></tr>
+    
+      <tr><td>Domain enumeration</td><td><strong>Completed</strong></td><td class="muted">3/3 discovery steps succeeded</td></tr>
+    
+      <tr><td>Privilege escalation</td><td><strong>Successful</strong></td><td class="muted">3/3 credential-access/privesc steps succeeded</td></tr>
+    
+      <tr><td>Lateral movement</td><td><strong>Successful</strong></td><td class="muted">5/6 lateral-movement techniques succeeded (T1021.001 blocked)</td></tr>
+    
+      <tr><td>Endpoint telemetry</td><td><strong>Captured</strong></td><td class="muted">17 technique executions evaluated for telemetry</td></tr>
+    
+      <tr><td>SIEM detection</td><td><strong>Partially successful</strong></td><td class="muted">8/17 techniques detected or alerted (47.1% coverage)</td></tr>
+    
+      <tr><td>Detection gaps</td><td><strong>6 identified</strong></td><td class="muted">T1482 (discover-trusts), T1550.003 (ptt-lateral), T1047 (lateral-wmi), T1021.001 (lateral-rdp), T1021.003 (lateral-dcom), T1098 (rbcd-abuse)</td></tr>
+    
+      <tr><td>Remediation recommendations</td><td><strong>Generated</strong></td><td class="muted">5 attack-path remediations + 6 detection-gap recommendations</td></tr>
+    
+    </tbody>
+  </table>
+
+  <h2>Attack Execution Timeline</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Technique</th><th>Tactic</th><th>Host</th><th>Status</th></tr></thead>
+    <tbody>
+    
+      <tr>
+        <td>Enumerate domain accounts and groups</td>
+        <td><code>T1087.002</code></td>
+        <td class="muted">discovery</td>
+        <td class="muted">ws01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Enumerate reachable hosts and services</td>
+        <td><code>T1018</code></td>
+        <td class="muted">discovery</td>
+        <td class="muted">ws01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Enumerate domain trust relationships</td>
+        <td><code>T1482</code></td>
+        <td class="muted">discovery</td>
+        <td class="muted">ws01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Kerberoast service-account SPNs</td>
+        <td><code>T1558.003</code></td>
+        <td class="muted">credential-access</td>
+        <td class="muted">ws01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>AS-REP roast accounts without pre-auth</td>
+        <td><code>T1558.004</code></td>
+        <td class="muted">credential-access</td>
+        <td class="muted">ws01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Assess DCSync (Replicating Directory Changes) permissions</td>
+        <td><code>T1003.006</code></td>
+        <td class="muted">credential-access</td>
+        <td class="muted">dc01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Pass-the-Hash to a second workstation</td>
+        <td><code>T1550.002</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Pass-the-Ticket using the Kerberoasted TGT</td>
+        <td><code>T1550.003</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">fs01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Lateral movement via SMB admin shares</td>
+        <td><code>T1021.002</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">fs01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Lateral movement via WinRM</td>
+        <td><code>T1021.006</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Lateral movement / execution via WMI</td>
+        <td><code>T1047</code></td>
+        <td class="muted">execution</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Lateral movement via RDP</td>
+        <td><code>T1021.001</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-high">failed</span></td>
+      </tr>
+    
+      <tr>
+        <td>Lateral movement via DCOM (MMC20.Application)</td>
+        <td><code>T1021.003</code></td>
+        <td class="muted">lateral-movement</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Abuse Resource-Based Constrained Delegation</td>
+        <td><code>T1098</code></td>
+        <td class="muted">persistence</td>
+        <td class="muted">ws02.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Establish persistence via scheduled task</td>
+        <td><code>T1053.005</code></td>
+        <td class="muted">persistence</td>
+        <td class="muted">fs01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Collect sensitive files from the file server</td>
+        <td><code>T1005</code></td>
+        <td class="muted">collection</td>
+        <td class="muted">fs01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+      <tr>
+        <td>Simulate exfiltration over the C2 channel</td>
+        <td><code>T1041</code></td>
+        <td class="muted">exfiltration</td>
+        <td class="muted">fs01.corp.nexuslab.local</td>
+        <td><span class="badge sev-info">success</span></td>
+      </tr>
+    
+    </tbody>
+  </table>
+
+  
+  <h2>Attack-Path Analysis</h2>
+  
+    <p class="muted">Foothold: <strong>jsmith@corp.nexuslab.local</strong> · High-value targets: Administrator@corp.nexuslab.local, CORP.NEXUSLAB.LOCAL, DC01.corp.nexuslab.local, Domain Admins@corp.nexuslab.local</p>
+    <table>
+      <thead><tr><th>Path</th><th>Cost</th><th>Techniques</th></tr></thead>
+      <tbody>
+      
+        <tr><td>S-1-JSMITH → S-1-CERTTEMPLATE → S-1-ADMINISTRATOR</td><td>2.7</td><td><code>T1649</code></td></tr>
+      
+        <tr><td>S-1-JSMITH → S-1-SVCBACKUP → S-1-SQLADMINS → S-1-DOMAIN</td><td>5.98</td><td><code>T1003.006, T1558.004</code></td></tr>
+      
+        <tr><td>S-1-JSMITH → S-1-SVCSQL → S-1-SQLADMINS → S-1-DOMAIN</td><td>6.81</td><td><code>T1003.006, T1558.003</code></td></tr>
+      
+      </tbody>
+    </table>
+    <h3 style="font-size:14px; margin-top:20px;">Remediation Recommendations</h3>
+    <ul class="muted">
+      <li>Remove/restrict 'GenericAll' from S-1-SQLADMINS to S-1-DOMAIN — present in 2 of 3 discovered attack path(s).</li><li>Remove/restrict 'Enroll' from S-1-JSMITH to S-1-CERTTEMPLATE — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'ADCSESC1' from S-1-CERTTEMPLATE to S-1-ADMINISTRATOR — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'ASREPRoastable' from S-1-JSMITH to S-1-SVCBACKUP — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'MemberOf' from S-1-SVCBACKUP to S-1-SQLADMINS — present in 1 of 3 discovered attack path(s).</li>
+    </ul>
+  
+  
+
+  <h2>Findings</h2>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Account Discovery: Domain Account (T1087.002) — Detected</h3>
+    <div class="muted">Matched: Domain Account Enumeration via net.exe / PowerShell AD Cmdlets. Sigma rule matched but did not escalate to an alert (check alerting thresholds).</div>
+    <ul><li>Host: ws01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:15:56.012254+00:00</li><li>Detected at: 2026-12-30T09:15:57.011914+00:00 (MTTD 1.0s)</li><li>Matched Sigma rules: win_ad_user_enum_net_commands</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-low">LOW</span>
+    <h3>Remote System Discovery (T1018) — Forwarded</h3>
+    <div class="muted">Event reached the SIEM but no detection rule fired for it — a detection-content gap.</div>
+    <ul><li>Host: ws01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:02.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure zeek:conn, suricata:alert is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-medium">MEDIUM</span>
+    <h3>Domain Trust Discovery (T1482) — Logged Only</h3>
+    <div class="muted">Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</div>
+    <ul><li>Host: ws01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:13.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:4662 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Steal or Forge Kerberos Tickets: Kerberoasting (T1558.003) — Alerted</h3>
+    <div class="muted">Matched: Kerberoasting - RC4 TGS Request for Service Account.</div>
+    <ul><li>Host: ws01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:18.012254+00:00</li><li>Detected at: 2026-12-30T09:16:48.011914+00:00 (MTTD 30.0s)</li><li>Matched Sigma rules: win_kerberoasting_rc4_tgs</li><li>Alert IDs: wazuh-4821</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Steal or Forge Kerberos Tickets: AS-REP Roasting (T1558.004) — Detected</h3>
+    <div class="muted">Matched: AS-REP Roasting - Kerberos Pre-Authentication Disabled. Sigma rule matched but did not escalate to an alert (check alerting thresholds).</div>
+    <ul><li>Host: ws01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:25.012254+00:00</li><li>Detected at: 2026-12-30T09:16:55.011914+00:00 (MTTD 30.0s)</li><li>Matched Sigma rules: win_asrep_roasting_no_preauth</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>OS Credential Dumping: DCSync (T1003.006) — Detected</h3>
+    <div class="muted">Matched: DCSync - Directory Replication Request from Non-DC Source. Sigma rule matched but did not escalate to an alert (check alerting thresholds).</div>
+    <ul><li>Host: dc01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:31.012254+00:00</li><li>Detected at: 2026-12-30T09:17:31.011914+00:00 (MTTD 60.0s)</li><li>Matched Sigma rules: win_dcsync_replication_request</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Use Alternate Authentication Material: Pass the Hash (T1550.002) — Alerted</h3>
+    <div class="muted">Matched: Pass-the-Hash - Logon Type 3 with Privileged/Service Account.</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:36.012254+00:00</li><li>Detected at: 2026-12-30T09:17:06.011914+00:00 (MTTD 30.0s)</li><li>Matched Sigma rules: win_pth_logon_type3_admin</li><li>Alert IDs: wazuh-4822</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-medium">MEDIUM</span>
+    <h3>Use Alternate Authentication Material: Pass the Ticket (T1550.003) — Logged Only</h3>
+    <div class="muted">Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</div>
+    <ul><li>Host: fs01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:44.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:4769, security:4624 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-low">LOW</span>
+    <h3>Remote Services: SMB/Windows Admin Shares (T1021.002) — Forwarded</h3>
+    <div class="muted">Event reached the SIEM but no detection rule fired for it — a detection-content gap.</div>
+    <ul><li>Host: fs01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:51.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:5140, sysmon:3 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Remote Services: Windows Remote Management (T1021.006) — Detected</h3>
+    <div class="muted">Matched: WinRM Remote PowerShell Session Established. Sigma rule matched but did not escalate to an alert (check alerting thresholds).</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:16:55.012254+00:00</li><li>Detected at: 2026-12-30T09:17:13.011914+00:00 (MTTD 18.0s)</li><li>Matched Sigma rules: win_winrm_remote_powershell</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-medium">MEDIUM</span>
+    <h3>Windows Management Instrumentation (T1047) — Logged Only</h3>
+    <div class="muted">Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:00.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure sysmon:1, security:4688 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-high">HIGH</span>
+    <h3>Remote Services: Remote Desktop Protocol (T1021.001) — Missed</h3>
+    <div class="muted">No telemetry observed for this technique on this host.</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:06.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:4624, security:4778 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-medium">MEDIUM</span>
+    <h3>Remote Services: Distributed Component Object Model (T1021.003) — Logged Only</h3>
+    <div class="muted">Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:12.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure sysmon:1, sysmon:17 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-medium">MEDIUM</span>
+    <h3>Account Manipulation (T1098) — Logged Only</h3>
+    <div class="muted">Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</div>
+    <ul><li>Host: ws02.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:17.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:5136, security:4742 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Scheduled Task/Job: Scheduled Task (T1053.005) — Alerted</h3>
+    <div class="muted">Matched: Remote Scheduled Task Creation.</div>
+    <ul><li>Host: fs01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:24.012254+00:00</li><li>Detected at: 2026-12-30T09:17:51.011914+00:00 (MTTD 27.0s)</li><li>Matched Sigma rules: win_scheduled_task_created_remote</li><li>Alert IDs: wazuh-4830</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-low">LOW</span>
+    <h3>Data from Local System (T1005) — Forwarded</h3>
+    <div class="muted">Event reached the SIEM but no detection rule fired for it — a detection-content gap.</div>
+    <ul><li>Host: fs01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:29.012254+00:00</li></ul>
+    <div class="rec">→ Close this detection gap: ensure security:5145, sysmon:11 is collected, forwarded, and covered by a tuned detection rule.</div>
+  </div>
+  
+  <div class="finding">
+    <span class="badge sev-info">INFO</span>
+    <h3>Exfiltration Over C2 Channel (T1041) — Alerted</h3>
+    <div class="muted">Matched: Simulated C2 Beacon / Exfiltration Pattern.</div>
+    <ul><li>Host: fs01.corp.nexuslab.local</li><li>Executed at: 2026-12-30T09:17:37.012254+00:00</li><li>Detected at: 2026-12-30T09:17:44.011914+00:00 (MTTD 7.0s)</li><li>Matched Sigma rules: net_c2_beacon_exfil_pattern</li><li>Alert IDs: suricata-9901</li></ul>
+    <div class="rec">→ No action required — technique was detected within acceptable MTTD.</div>
+  </div>
+  
+
+  <h2>Indicators of Compromise</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Value</th><th>Context</th></tr></thead>
+    <tbody>
+    
+      <tr><td>hostname</td><td><code>ws01.corp.nexuslab.local</code></td><td class="muted">Target of discover-domain-accounts</td></tr>
+    
+      <tr><td>hostname</td><td><code>dc01.corp.nexuslab.local</code></td><td class="muted">Target of dcsync-assessment</td></tr>
+    
+      <tr><td>hostname</td><td><code>ws02.corp.nexuslab.local</code></td><td class="muted">Target of pth-lateral</td></tr>
+    
+      <tr><td>filename</td><td><code>nEXcXopv.exe</code></td><td class="muted">pth-lateral</td></tr>
+    
+      <tr><td>hostname</td><td><code>fs01.corp.nexuslab.local</code></td><td class="muted">Target of ptt-lateral</td></tr>
+    
+      <tr><td>filename</td><td><code>C:\Windows\Temp\beacon.exe</code></td><td class="muted">persistence-scheduled-task</td></tr>
+    
+    </tbody>
+  </table>
+
+  <h2>Security Control Recommendations</h2>
+  <ul>
+    <li>Close the detection gap for T1482 (Domain Trust Discovery) on ws01.corp.nexuslab.local: Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</li><li>Close the detection gap for T1550.003 (Use Alternate Authentication Material: Pass the Ticket) on fs01.corp.nexuslab.local: Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</li><li>Close the detection gap for T1047 (Windows Management Instrumentation) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</li><li>Close the detection gap for T1021.001 (Remote Services: Remote Desktop Protocol) on ws02.corp.nexuslab.local: No telemetry observed for this technique on this host.</li><li>Close the detection gap for T1021.003 (Remote Services: Distributed Component Object Model) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</li><li>Close the detection gap for T1098 (Account Manipulation) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM — a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).</li><li>Remove/restrict 'GenericAll' from S-1-SQLADMINS to S-1-DOMAIN — present in 2 of 3 discovered attack path(s).</li><li>Remove/restrict 'Enroll' from S-1-JSMITH to S-1-CERTTEMPLATE — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'ADCSESC1' from S-1-CERTTEMPLATE to S-1-ADMINISTRATOR — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'ASREPRoastable' from S-1-JSMITH to S-1-SVCBACKUP — present in 1 of 3 discovered attack path(s).</li><li>Remove/restrict 'MemberOf' from S-1-SVCBACKUP to S-1-SQLADMINS — present in 1 of 3 discovered attack path(s).</li>
+  </ul>
+
+  <footer>Generated by NEXUS — Enterprise Adversary Simulation &amp; Purple-Team Validation Platform. MITRE ATT&amp;CK Navigator layer bundled as JSON alongside this report.</footer>
+</div>
+</body>
+</html>

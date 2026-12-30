@@ -1,0 +1,7 @@
+{
+  "caldera": false,
+  "sliver": false,
+  "atomic": true,
+  "impacket": true,
+  "netexec": true
+}

@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+htmlcov/
+.coverage
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+nexus.local.yml
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+web/*.tsbuildinfo
+web/npm-debug.log*
+web/pnpm-debug.log*
+
+# Generated artifacts
+artifacts/
+reports/generated/
+*.generated.json
+
+# Terraform
+infra/terraform/**/.terraform/
+infra/terraform/**/*.tfstate
+infra/terraform/**/*.tfstate.*
+infra/terraform/**/.terraform.lock.hcl
+infra/terraform/**/terraform.tfvars
+infra/terraform/**/*.tfplan
+
+# Vagrant
+infra/vagrant/.vagrant/
+
+# Ansible
+infra/ansible/*.retry
+infra/ansible/inventory/host_vars/*/vault.yml
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

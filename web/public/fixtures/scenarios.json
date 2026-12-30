@@ -1,0 +1,14 @@
+[
+  {
+    "scenario_id": "adcs_esc",
+    "name": "ADCS Misconfiguration to Domain Compromise (ESC1)",
+    "description": "Enumerates AD CS certificate templates, identifies an ESC1-vulnerable template (enrollee supplies subjectAltName, client auth EKU, low-priv enroll rights), requests a certificate impersonating a Domain Admin, and authenticates with it via PKINIT.\n",
+    "step_count": 3
+  },
+  {
+    "scenario_id": "assumed_breach",
+    "name": "Assumed Breach: Foothold to Domain Admin",
+    "description": "A full adversary-simulation campaign chaining discovery, credential access (Kerberoasting, AS-REP Roasting), lateral movement (PtH/PtT, SMB, WinRM, WMI, RDP, DCOM), a DCSync privilege assessment, RBCD abuse, and persistence/collection/exfiltration \u2014 executed against the NEXUS vulnerable AD lab (or replayed from fixtures in --dry-run).\n",
+    "step_count": 17
+  }
+]

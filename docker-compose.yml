@@ -1,0 +1,50 @@
+# Full local stack: FastAPI control API + Next.js dashboard (live mode) + Neo4j.
+#
+# This brings up everything NEXUS needs to run in "live" mode *against the
+# bundled fixtures* (the API itself still defaults to fixture-backed
+# detect/engine behavior unless nexus.yml points it at a real Caldera/
+# Wazuh/Elastic/lab). To drive a real lab, point the services below at it
+# via environment variables or a mounted nexus.yml.
+#
+# Usage: docker compose up
+#   API:       http://localhost:8000  (docs at /docs)
+#   Dashboard: http://localhost:3000
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/nexus-dev-password
+    ports:
+      - "7474:7474" # browser UI
+      - "7687:7687" # bolt
+    volumes:
+      - neo4j_data:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      NEXUS_GRAPH__NEO4J__URI: bolt://neo4j:7687
+      NEXUS_GRAPH__NEO4J__USER: neo4j
+      NEXUS_GRAPH__NEO4J__PASSWORD: nexus-dev-password
+    ports:
+      - "8000:8000"
+    depends_on:
+      - neo4j
+
+  web:
+    # NEXT_PUBLIC_* vars are inlined at build time (see web/Dockerfile), so
+    # they're set there, not here: NEXT_PUBLIC_NEXUS_MODE=live and
+    # NEXT_PUBLIC_NEXUS_API_URL=http://api:8000 (the in-network service name —
+    # this container's server-rendered pages talk to `api`, not `localhost`).
+    build:
+      context: ./web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  neo4j_data:

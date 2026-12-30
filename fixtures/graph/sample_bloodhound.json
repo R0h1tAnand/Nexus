@@ -1,0 +1,34 @@
+{
+  "description": "Sample attack graph derived from a BloodHound CE collection against the NEXUS light lab profile. Node/edge shape is NEXUS's own (see nexus.models.graph), pre-flattened from raw SharpHound JSON for fixture simplicity. jsmith@ws01 is the assumed-breach foothold (owned=true) — never Domain Admin.",
+  "nodes": [
+    {"object_id": "S-1-JSMITH", "label": "User", "kind": "User", "display_name": "jsmith@corp.nexuslab.local", "owned": true, "highly_privileged": false, "properties": {"description": "Low-privileged helpdesk user, phished/assumed-compromised foothold on WS01."}},
+    {"object_id": "S-1-SVCSQL", "label": "User", "kind": "User", "display_name": "svc_sql@corp.nexuslab.local", "owned": false, "highly_privileged": false, "properties": {"hasspn": true, "serviceprincipalnames": ["MSSQLSvc/fs01:1433"]}},
+    {"object_id": "S-1-SVCBACKUP", "label": "User", "kind": "User", "display_name": "svc_backup@corp.nexuslab.local", "owned": false, "highly_privileged": false, "properties": {"dontreqpreauth": true}},
+    {"object_id": "S-1-WS02", "label": "Computer", "kind": "Computer", "display_name": "WS02.corp.nexuslab.local", "owned": false, "highly_privileged": false, "properties": {"operatingsystem": "Windows 11 Enterprise"}},
+    {"object_id": "S-1-FS01", "label": "Computer", "kind": "Computer", "display_name": "FS01.corp.nexuslab.local", "owned": false, "highly_privileged": false, "properties": {"operatingsystem": "Windows Server 2022"}},
+    {"object_id": "S-1-DC01", "label": "Computer", "kind": "Computer", "display_name": "DC01.corp.nexuslab.local", "owned": false, "highly_privileged": true, "properties": {"operatingsystem": "Windows Server 2022", "role": "Domain Controller / CORP-CA"}},
+    {"object_id": "S-1-SQLADMINS", "label": "Group", "kind": "Group", "display_name": "SQL Admins@corp.nexuslab.local", "owned": false, "highly_privileged": false, "properties": {"description": "Nested group — over-privileged, holds GenericAll on the domain object (misconfiguration)."}},
+    {"object_id": "S-1-DOMAINADMINS", "label": "Group", "kind": "Group", "display_name": "Domain Admins@corp.nexuslab.local", "owned": false, "highly_privileged": true, "properties": {}},
+    {"object_id": "S-1-ADMINISTRATOR", "label": "User", "kind": "User", "display_name": "Administrator@corp.nexuslab.local", "owned": false, "highly_privileged": true, "properties": {"admincount": true}},
+    {"object_id": "S-1-DOMAIN", "label": "Domain", "kind": "Domain", "display_name": "CORP.NEXUSLAB.LOCAL", "owned": false, "highly_privileged": true, "properties": {"description": "Full domain object — DCSync rights here are equivalent to full domain compromise."}},
+    {"object_id": "S-1-CERTTEMPLATE", "label": "CertTemplate", "kind": "CertTemplate", "display_name": "VulnerableWebAuth", "owned": false, "highly_privileged": false, "properties": {"enrollee_supplies_subject": true, "client_auth": true, "requires_manager_approval": false, "esc": "ESC1"}}
+  ],
+  "edges": [
+    {"source": "S-1-JSMITH", "target": "S-1-SVCSQL", "relationship": "Kerberoastable", "technique_id": "T1558.003", "cost": 2.0, "detectability": 0.6},
+    {"source": "S-1-JSMITH", "target": "S-1-SVCBACKUP", "relationship": "ASREPRoastable", "technique_id": "T1558.004", "cost": 1.5, "detectability": 0.5},
+    {"source": "S-1-JSMITH", "target": "S-1-CERTTEMPLATE", "relationship": "Enroll", "technique_id": "T1649", "cost": 1.0, "detectability": 0.3},
+
+    {"source": "S-1-SVCSQL", "target": "S-1-WS02", "relationship": "AdminTo", "technique_id": "T1021.002", "cost": 1.0, "detectability": 0.4},
+    {"source": "S-1-SVCSQL", "target": "S-1-FS01", "relationship": "AdminTo", "technique_id": "T1021.002", "cost": 1.0, "detectability": 0.4},
+    {"source": "S-1-SVCSQL", "target": "S-1-SQLADMINS", "relationship": "MemberOf", "technique_id": null, "cost": 0.2, "detectability": 0.05},
+
+    {"source": "S-1-SVCBACKUP", "target": "S-1-FS01", "relationship": "AdminTo", "technique_id": "T1021.002", "cost": 1.0, "detectability": 0.4},
+    {"source": "S-1-SVCBACKUP", "target": "S-1-SQLADMINS", "relationship": "MemberOf", "technique_id": null, "cost": 0.3, "detectability": 0.1},
+
+    {"source": "S-1-SQLADMINS", "target": "S-1-DOMAIN", "relationship": "GenericAll", "technique_id": "T1003.006", "cost": 2.0, "detectability": 0.7},
+    {"source": "S-1-DOMAIN", "target": "S-1-DOMAINADMINS", "relationship": "DCSync", "technique_id": "T1003.006", "cost": 0.5, "detectability": 0.3},
+
+    {"source": "S-1-CERTTEMPLATE", "target": "S-1-ADMINISTRATOR", "relationship": "ADCSESC1", "technique_id": "T1649", "cost": 1.0, "detectability": 0.4},
+    {"source": "S-1-ADMINISTRATOR", "target": "S-1-DOMAINADMINS", "relationship": "MemberOf", "technique_id": null, "cost": 0.1, "detectability": 0.0}
+  ]
+}

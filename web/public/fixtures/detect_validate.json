@@ -1,0 +1,866 @@
+{
+  "run_id": "run-52a9319477",
+  "coverage_pct": 47.1,
+  "mean_mttd_seconds": 25.4,
+  "detections": [
+    {
+      "step_id": "discover-domain-accounts",
+      "technique_id": "T1087.002",
+      "technique_name": "Account Discovery: Domain Account",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:22.297378+00:00",
+      "verdict": "detected",
+      "matched_events": [
+        {
+          "source": "sysmon",
+          "event_id": "1",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:00Z",
+          "raw": {
+            "technique_id": "T1087.002",
+            "Image": "C:\\Windows\\System32\\net.exe",
+            "CommandLine": "net group \"Domain Admins\" /domain"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_ad_user_enum_net_commands"
+          ],
+          "alert_ids": [],
+          "offset_seconds": 1.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_ad_user_enum_net_commands"
+      ],
+      "alert_ids": [],
+      "detected_at": "2026-12-30T09:25:23.297240+00:00",
+      "mttd_seconds": 1.0,
+      "expected_sources": [
+        "security:4661",
+        "sysmon:1"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: Domain Account Enumeration via net.exe / PowerShell AD Cmdlets. Sigma rule matched but did not escalate to an alert (check alerting thresholds)."
+    },
+    {
+      "step_id": "discover-network",
+      "technique_id": "T1018",
+      "technique_name": "Remote System Discovery",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:28.297378+00:00",
+      "verdict": "forwarded",
+      "matched_events": [
+        {
+          "source": "zeek",
+          "event_id": "conn",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:06Z",
+          "raw": {
+            "technique_id": "T1018",
+            "resp_hosts": 24,
+            "proto": "smb"
+          },
+          "forwarded": true,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 12.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "zeek:conn",
+        "suricata:alert"
+      ],
+      "missing_sources": [],
+      "notes": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap."
+    },
+    {
+      "step_id": "discover-trusts",
+      "technique_id": "T1482",
+      "technique_name": "Domain Trust Discovery",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:39.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4662",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:17Z",
+          "raw": {
+            "technique_id": "T1482",
+            "ObjectType": "trustedDomain"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 18.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4662"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "kerberoast",
+      "technique_id": "T1558.003",
+      "technique_name": "Steal or Forge Kerberos Tickets: Kerberoasting",
+      "tactic": "credential-access",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:44.297378+00:00",
+      "verdict": "alerted",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4769",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:22Z",
+          "raw": {
+            "technique_id": "T1558.003",
+            "TicketEncryptionType": "0x17",
+            "ServiceName": "MSSQLSvc/fs01",
+            "_logged_on": "dc01.corp.nexuslab.local",
+            "_note": "4769 is generated on the DC; host reflects the SIEM's client-address enrichment back to the requesting workstation."
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_kerberoasting_rc4_tgs"
+          ],
+          "alert_ids": [
+            "wazuh-4821"
+          ],
+          "offset_seconds": 52.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_kerberoasting_rc4_tgs"
+      ],
+      "alert_ids": [
+        "wazuh-4821"
+      ],
+      "detected_at": "2026-12-30T09:26:14.297240+00:00",
+      "mttd_seconds": 30.0,
+      "expected_sources": [
+        "security:4769"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: Kerberoasting - RC4 TGS Request for Service Account."
+    },
+    {
+      "step_id": "asrep-roast",
+      "technique_id": "T1558.004",
+      "technique_name": "Steal or Forge Kerberos Tickets: AS-REP Roasting",
+      "tactic": "credential-access",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:51.297378+00:00",
+      "verdict": "detected",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4768",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:29Z",
+          "raw": {
+            "technique_id": "T1558.004",
+            "PreAuthType": "none",
+            "_logged_on": "dc01.corp.nexuslab.local"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_asrep_roasting_no_preauth"
+          ],
+          "alert_ids": [],
+          "offset_seconds": 59.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_asrep_roasting_no_preauth"
+      ],
+      "alert_ids": [],
+      "detected_at": "2026-12-30T09:26:21.297240+00:00",
+      "mttd_seconds": 30.0,
+      "expected_sources": [
+        "security:4768"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: AS-REP Roasting - Kerberos Pre-Authentication Disabled. Sigma rule matched but did not escalate to an alert (check alerting thresholds)."
+    },
+    {
+      "step_id": "dcsync-assessment",
+      "technique_id": "T1003.006",
+      "technique_name": "OS Credential Dumping: DCSync",
+      "tactic": "credential-access",
+      "host": "dc01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:57.297378+00:00",
+      "verdict": "detected",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4662",
+          "host": "dc01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:35Z",
+          "raw": {
+            "technique_id": "T1003.006",
+            "Properties": "Replicating Directory Changes All"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_dcsync_replication_request"
+          ],
+          "alert_ids": [],
+          "offset_seconds": 95.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_dcsync_replication_request"
+      ],
+      "alert_ids": [],
+      "detected_at": "2026-12-30T09:26:57.297240+00:00",
+      "mttd_seconds": 60.0,
+      "expected_sources": [
+        "security:4662"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: DCSync - Directory Replication Request from Non-DC Source. Sigma rule matched but did not escalate to an alert (check alerting thresholds)."
+    },
+    {
+      "step_id": "pth-lateral",
+      "technique_id": "T1550.002",
+      "technique_name": "Use Alternate Authentication Material: Pass the Hash",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:02.297378+00:00",
+      "verdict": "alerted",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4624",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:41Z",
+          "raw": {
+            "technique_id": "T1550.002",
+            "LogonType": "3",
+            "TargetUserName": "svc_sql"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_pth_logon_type3_admin"
+          ],
+          "alert_ids": [
+            "wazuh-4822"
+          ],
+          "offset_seconds": 70.0
+        },
+        {
+          "source": "sysmon",
+          "event_id": "1",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:42Z",
+          "raw": {
+            "technique_id": "T1550.002",
+            "Image": "C:\\Windows\\nEXcXopv.exe"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_pth_logon_type3_admin"
+          ],
+          "alert_ids": [
+            "wazuh-4822"
+          ],
+          "offset_seconds": 71.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_pth_logon_type3_admin"
+      ],
+      "alert_ids": [
+        "wazuh-4822"
+      ],
+      "detected_at": "2026-12-30T09:26:32.297240+00:00",
+      "mttd_seconds": 30.0,
+      "expected_sources": [
+        "security:4624",
+        "sysmon:1",
+        "sysmon:3"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: Pass-the-Hash - Logon Type 3 with Privileged/Service Account."
+    },
+    {
+      "step_id": "ptt-lateral",
+      "technique_id": "T1550.003",
+      "technique_name": "Use Alternate Authentication Material: Pass the Ticket",
+      "tactic": "lateral-movement",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:10.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4769",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:48Z",
+          "raw": {
+            "technique_id": "T1550.003",
+            "ServiceName": "cifs/fs01"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 49.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4769",
+        "security:4624"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "lateral-smb",
+      "technique_id": "T1021.002",
+      "technique_name": "Remote Services: SMB/Windows Admin Shares",
+      "tactic": "lateral-movement",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:17.297378+00:00",
+      "verdict": "forwarded",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "5140",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:55Z",
+          "raw": {
+            "technique_id": "T1021.002",
+            "ShareName": "\\\\FS01\\ADMIN$"
+          },
+          "forwarded": true,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 65.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:5140",
+        "sysmon:3"
+      ],
+      "missing_sources": [],
+      "notes": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap."
+    },
+    {
+      "step_id": "lateral-winrm",
+      "technique_id": "T1021.006",
+      "technique_name": "Remote Services: Windows Remote Management",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:21.297378+00:00",
+      "verdict": "detected",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4624",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:59Z",
+          "raw": {
+            "technique_id": "T1021.006",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Negotiate",
+            "LogonProcessName": "NTLM"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_winrm_remote_powershell"
+          ],
+          "alert_ids": [],
+          "offset_seconds": 77.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_winrm_remote_powershell"
+      ],
+      "alert_ids": [],
+      "detected_at": "2026-12-30T09:26:39.297240+00:00",
+      "mttd_seconds": 18.0,
+      "expected_sources": [
+        "security:4624",
+        "sysmon:1"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: WinRM Remote PowerShell Session Established. Sigma rule matched but did not escalate to an alert (check alerting thresholds)."
+    },
+    {
+      "step_id": "lateral-wmi",
+      "technique_id": "T1047",
+      "technique_name": "Windows Management Instrumentation",
+      "tactic": "execution",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:26.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "sysmon",
+          "event_id": "1",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:04Z",
+          "raw": {
+            "technique_id": "T1047",
+            "Image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 65.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "sysmon:1",
+        "security:4688"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "lateral-rdp",
+      "technique_id": "T1021.001",
+      "technique_name": "Remote Services: Remote Desktop Protocol",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:32.297378+00:00",
+      "verdict": "missed",
+      "matched_events": [],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4624",
+        "security:4778"
+      ],
+      "missing_sources": [
+        "security:4624",
+        "security:4778"
+      ],
+      "notes": "No telemetry observed for this technique on this host."
+    },
+    {
+      "step_id": "lateral-dcom",
+      "technique_id": "T1021.003",
+      "technique_name": "Remote Services: Distributed Component Object Model",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:38.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "sysmon",
+          "event_id": "17",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:16Z",
+          "raw": {
+            "technique_id": "T1021.003",
+            "PipeName": "\\MMC20.Application"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 77.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "sysmon:1",
+        "sysmon:17"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "rbcd-abuse",
+      "technique_id": "T1098",
+      "technique_name": "Account Manipulation",
+      "tactic": "persistence",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:43.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "5136",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:21Z",
+          "raw": {
+            "technique_id": "T1098",
+            "AttributeLDAPDisplayName": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+            "TargetObject": "CN=FS01,CN=Computers,DC=corp,DC=nexuslab,DC=local",
+            "_logged_on": "dc01.corp.nexuslab.local"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 82.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:5136",
+        "security:4742"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "persistence-scheduled-task",
+      "technique_id": "T1053.005",
+      "technique_name": "Scheduled Task/Job: Scheduled Task",
+      "tactic": "persistence",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:50.297378+00:00",
+      "verdict": "alerted",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4698",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:28Z",
+          "raw": {
+            "technique_id": "T1053.005",
+            "TaskName": "\\WinUpdateCheck"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "win_scheduled_task_created_remote"
+          ],
+          "alert_ids": [
+            "wazuh-4830"
+          ],
+          "offset_seconds": 115.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "win_scheduled_task_created_remote"
+      ],
+      "alert_ids": [
+        "wazuh-4830"
+      ],
+      "detected_at": "2026-12-30T09:27:17.297240+00:00",
+      "mttd_seconds": 27.0,
+      "expected_sources": [
+        "security:4698",
+        "sysmon:1"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: Remote Scheduled Task Creation."
+    },
+    {
+      "step_id": "collection",
+      "technique_id": "T1005",
+      "technique_name": "Data from Local System",
+      "tactic": "collection",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:55.297378+00:00",
+      "verdict": "forwarded",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "5145",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:33Z",
+          "raw": {
+            "technique_id": "T1005",
+            "ShareName": "\\\\FS01\\Finance$",
+            "FileCount": 3
+          },
+          "forwarded": true,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 94.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:5145",
+        "sysmon:11"
+      ],
+      "missing_sources": [],
+      "notes": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap."
+    },
+    {
+      "step_id": "exfiltration",
+      "technique_id": "T1041",
+      "technique_name": "Exfiltration Over C2 Channel",
+      "tactic": "exfiltration",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:27:03.297378+00:00",
+      "verdict": "alerted",
+      "matched_events": [
+        {
+          "source": "suricata",
+          "event_id": "alert",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:41Z",
+          "raw": {
+            "technique_id": "T1041",
+            "signature": "ET POLICY Possible C2 Beacon Pattern over TLS"
+          },
+          "forwarded": true,
+          "sigma_matches": [
+            "net_c2_beacon_exfil_pattern"
+          ],
+          "alert_ids": [
+            "suricata-9901"
+          ],
+          "offset_seconds": 108.0
+        }
+      ],
+      "matched_sigma_rules": [
+        "net_c2_beacon_exfil_pattern"
+      ],
+      "alert_ids": [
+        "suricata-9901"
+      ],
+      "detected_at": "2026-12-30T09:27:10.297240+00:00",
+      "mttd_seconds": 7.0,
+      "expected_sources": [
+        "zeek:conn",
+        "suricata:alert"
+      ],
+      "missing_sources": [],
+      "notes": "Matched: Simulated C2 Beacon / Exfiltration Pattern."
+    }
+  ],
+  "gaps": [
+    {
+      "step_id": "discover-trusts",
+      "technique_id": "T1482",
+      "technique_name": "Domain Trust Discovery",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:25:39.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4662",
+          "host": "ws01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:17Z",
+          "raw": {
+            "technique_id": "T1482",
+            "ObjectType": "trustedDomain"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 18.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4662"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "ptt-lateral",
+      "technique_id": "T1550.003",
+      "technique_name": "Use Alternate Authentication Material: Pass the Ticket",
+      "tactic": "lateral-movement",
+      "host": "fs01.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:10.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "4769",
+          "host": "fs01.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:01:48Z",
+          "raw": {
+            "technique_id": "T1550.003",
+            "ServiceName": "cifs/fs01"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 49.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4769",
+        "security:4624"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "lateral-wmi",
+      "technique_id": "T1047",
+      "technique_name": "Windows Management Instrumentation",
+      "tactic": "execution",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:26.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "sysmon",
+          "event_id": "1",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:04Z",
+          "raw": {
+            "technique_id": "T1047",
+            "Image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 65.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "sysmon:1",
+        "security:4688"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "lateral-rdp",
+      "technique_id": "T1021.001",
+      "technique_name": "Remote Services: Remote Desktop Protocol",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:32.297378+00:00",
+      "verdict": "missed",
+      "matched_events": [],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:4624",
+        "security:4778"
+      ],
+      "missing_sources": [
+        "security:4624",
+        "security:4778"
+      ],
+      "notes": "No telemetry observed for this technique on this host."
+    },
+    {
+      "step_id": "lateral-dcom",
+      "technique_id": "T1021.003",
+      "technique_name": "Remote Services: Distributed Component Object Model",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:38.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "sysmon",
+          "event_id": "17",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:16Z",
+          "raw": {
+            "technique_id": "T1021.003",
+            "PipeName": "\\MMC20.Application"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 77.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "sysmon:1",
+        "sysmon:17"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    },
+    {
+      "step_id": "rbcd-abuse",
+      "technique_id": "T1098",
+      "technique_name": "Account Manipulation",
+      "tactic": "persistence",
+      "host": "ws02.corp.nexuslab.local",
+      "executed_at": "2026-12-30T09:26:43.297378+00:00",
+      "verdict": "logged_only",
+      "matched_events": [
+        {
+          "source": "security",
+          "event_id": "5136",
+          "host": "ws02.corp.nexuslab.local",
+          "timestamp": "2026-11-02T14:02:21Z",
+          "raw": {
+            "technique_id": "T1098",
+            "AttributeLDAPDisplayName": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+            "TargetObject": "CN=FS01,CN=Computers,DC=corp,DC=nexuslab,DC=local",
+            "_logged_on": "dc01.corp.nexuslab.local"
+          },
+          "forwarded": false,
+          "sigma_matches": [],
+          "alert_ids": [],
+          "offset_seconds": 82.0
+        }
+      ],
+      "matched_sigma_rules": [],
+      "alert_ids": [],
+      "detected_at": null,
+      "mttd_seconds": null,
+      "expected_sources": [
+        "security:5136",
+        "security:4742"
+      ],
+      "missing_sources": [],
+      "notes": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source)."
+    }
+  ]
+}

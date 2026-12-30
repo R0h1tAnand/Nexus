@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEXUS Report — {{ report.scenario_name }}</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#121820; --border:#232c38; --text:#e6edf3; --muted:#8b98a5;
+          --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#3fb950; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;
+         margin:0; padding:0; line-height:1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .disclaimer { background: #1c2128; border-left: 3px solid var(--med); padding: 12px 16px; border-radius: 4px;
+                color: var(--muted); font-size: 13px; margin: 20px 0; }
+  h2 { font-size: 19px; margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .kpi .val { font-size: 26px; font-weight: 700; }
+  .kpi .lbl { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .sev-critical { background: rgba(248,81,73,.15); color: var(--crit); }
+  .sev-high { background: rgba(240,136,62,.15); color: var(--high); }
+  .sev-medium { background: rgba(210,153,34,.15); color: var(--med); }
+  .sev-low { background: rgba(88,166,255,.15); color: var(--low); }
+  .sev-info { background: rgba(63,185,80,.15); color: var(--info); }
+  .finding { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .finding h3 { margin: 0 0 6px; font-size: 15px; }
+  .finding ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .finding .rec { margin-top: 8px; font-size: 13px; color: var(--accent); }
+  .muted { color: var(--muted); }
+  code { background: #1c2128; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NEXUS — Adversary Simulation &amp; Detection Validation Report</h1>
+    <div class="sub">{{ report.scenario_name }} · Run <code>{{ report.run_id }}</code> · Generated {{ report.generated_at }}</div>
+  </header>
+
+  <div class="disclaimer">⚠️ {{ report.disclaimer }}</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="val">{{ report.attack_coverage_pct }}%</div><div class="lbl">Attack steps executed</div></div>
+    <div class="kpi"><div class="val">{{ report.detection_coverage_pct }}%</div><div class="lbl">Detection coverage</div></div>
+    <div class="kpi"><div class="val">{{ report.mean_mttd_seconds if report.mean_mttd_seconds is not none else "—" }}{% if report.mean_mttd_seconds is not none %}s{% endif %}</div><div class="lbl">Mean time to detect</div></div>
+    <div class="kpi"><div class="val">{{ report.gap_findings|length }}</div><div class="lbl">Detection gaps</div></div>
+  </div>
+
+  <h2>Executive Scorecard</h2>
+  <table>
+    <thead><tr><th>Assessment</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for row in report.scorecard %}
+      <tr><td>{{ row.assessment }}</td><td><strong>{{ row.result }}</strong></td><td class="muted">{{ row.detail }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Attack Execution Timeline</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Technique</th><th>Tactic</th><th>Host</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for step in report.timeline %}
+      <tr>
+        <td>{{ step.name }}</td>
+        <td><code>{{ step.technique_id }}</code></td>
+        <td class="muted">{{ step.tactic }}</td>
+        <td class="muted">{{ step.host }}</td>
+        <td><span class="badge {{ 'sev-info' if step.status == 'success' else ('sev-medium' if step.status == 'skipped' else 'sev-high') }}">{{ step.status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if report.attack_paths %}
+  <h2>Attack-Path Analysis</h2>
+  {% for ap in report.attack_paths %}
+    <p class="muted">Foothold: <strong>{{ ap.foothold }}</strong> · High-value targets: {{ ap.high_value_targets|join(", ") }}</p>
+    <table>
+      <thead><tr><th>Path</th><th>Cost</th><th>Techniques</th></tr></thead>
+      <tbody>
+      {% for p in ap.paths %}
+        <tr><td>{{ p.nodes|join(" → ") }}</td><td>{{ p.total_cost }}</td><td><code>{{ p.techniques|join(", ") }}</code></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h3 style="font-size:14px; margin-top:20px;">Remediation Recommendations</h3>
+    <ul class="muted">
+      {% for r in ap.remediations %}<li>{{ r.recommendation }}</li>{% endfor %}
+    </ul>
+  {% endfor %}
+  {% endif %}
+
+  <h2>Findings</h2>
+  {% for f in report.findings %}
+  <div class="finding">
+    <span class="badge sev-{{ f.severity }}">{{ f.severity|upper }}</span>
+    <h3>{{ f.title }}</h3>
+    <div class="muted">{{ f.description }}</div>
+    {% if f.evidence %}<ul>{% for e in f.evidence %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <div class="rec">→ {{ f.recommendation }}</div>
+  </div>
+  {% endfor %}
+
+  <h2>Indicators of Compromise</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Value</th><th>Context</th></tr></thead>
+    <tbody>
+    {% for ioc in report.iocs %}
+      <tr><td>{{ ioc.ioc_type }}</td><td><code>{{ ioc.value }}</code></td><td class="muted">{{ ioc.context }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Security Control Recommendations</h2>
+  <ul>
+    {% for rec in report.recommendations %}<li>{{ rec }}</li>{% endfor %}
+  </ul>
+
+  <footer>Generated by NEXUS — Enterprise Adversary Simulation &amp; Purple-Team Validation Platform. MITRE ATT&amp;CK Navigator layer bundled as JSON alongside this report.</footer>
+</div>
+</body>
+</html>

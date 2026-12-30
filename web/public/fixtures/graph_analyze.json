@@ -1,0 +1,342 @@
+{
+  "foothold": "jsmith@corp.nexuslab.local",
+  "high_value_targets": [
+    "Administrator@corp.nexuslab.local",
+    "CORP.NEXUSLAB.LOCAL",
+    "DC01.corp.nexuslab.local",
+    "Domain Admins@corp.nexuslab.local"
+  ],
+  "path_count": 3,
+  "paths": [
+    {
+      "path_id": "path-1",
+      "nodes": [
+        "S-1-JSMITH",
+        "S-1-CERTTEMPLATE",
+        "S-1-ADMINISTRATOR"
+      ],
+      "length": 2,
+      "total_cost": 2.7,
+      "techniques": [
+        "T1649"
+      ]
+    },
+    {
+      "path_id": "path-2",
+      "nodes": [
+        "S-1-JSMITH",
+        "S-1-SVCBACKUP",
+        "S-1-SQLADMINS",
+        "S-1-DOMAIN"
+      ],
+      "length": 3,
+      "total_cost": 5.98,
+      "techniques": [
+        "T1003.006",
+        "T1558.004"
+      ]
+    },
+    {
+      "path_id": "path-3",
+      "nodes": [
+        "S-1-JSMITH",
+        "S-1-SVCSQL",
+        "S-1-SQLADMINS",
+        "S-1-DOMAIN"
+      ],
+      "length": 3,
+      "total_cost": 6.81,
+      "techniques": [
+        "T1003.006",
+        "T1558.003"
+      ]
+    }
+  ],
+  "remediations": [
+    {
+      "recommendation": "Remove/restrict 'GenericAll' from S-1-SQLADMINS to S-1-DOMAIN \u2014 present in 2 of 3 discovered attack path(s).",
+      "paths_removed": 2,
+      "relationship": "GenericAll"
+    },
+    {
+      "recommendation": "Remove/restrict 'Enroll' from S-1-JSMITH to S-1-CERTTEMPLATE \u2014 present in 1 of 3 discovered attack path(s).",
+      "paths_removed": 1,
+      "relationship": "Enroll"
+    },
+    {
+      "recommendation": "Remove/restrict 'ADCSESC1' from S-1-CERTTEMPLATE to S-1-ADMINISTRATOR \u2014 present in 1 of 3 discovered attack path(s).",
+      "paths_removed": 1,
+      "relationship": "ADCSESC1"
+    },
+    {
+      "recommendation": "Remove/restrict 'ASREPRoastable' from S-1-JSMITH to S-1-SVCBACKUP \u2014 present in 1 of 3 discovered attack path(s).",
+      "paths_removed": 1,
+      "relationship": "ASREPRoastable"
+    },
+    {
+      "recommendation": "Remove/restrict 'MemberOf' from S-1-SVCBACKUP to S-1-SQLADMINS \u2014 present in 1 of 3 discovered attack path(s).",
+      "paths_removed": 1,
+      "relationship": "MemberOf"
+    }
+  ],
+  "elements": {
+    "nodes": [
+      {
+        "data": {
+          "id": "S-1-JSMITH",
+          "label": "jsmith@corp.nexuslab.local",
+          "kind": "User",
+          "highlyPrivileged": false,
+          "owned": true,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCSQL",
+          "label": "svc_sql@corp.nexuslab.local",
+          "kind": "User",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCBACKUP",
+          "label": "svc_backup@corp.nexuslab.local",
+          "kind": "User",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-WS02",
+          "label": "WS02.corp.nexuslab.local",
+          "kind": "Computer",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-FS01",
+          "label": "FS01.corp.nexuslab.local",
+          "kind": "Computer",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-DC01",
+          "label": "DC01.corp.nexuslab.local",
+          "kind": "Computer",
+          "highlyPrivileged": true,
+          "owned": false,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SQLADMINS",
+          "label": "SQL Admins@corp.nexuslab.local",
+          "kind": "Group",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-DOMAINADMINS",
+          "label": "Domain Admins@corp.nexuslab.local",
+          "kind": "Group",
+          "highlyPrivileged": true,
+          "owned": false,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-ADMINISTRATOR",
+          "label": "Administrator@corp.nexuslab.local",
+          "kind": "User",
+          "highlyPrivileged": true,
+          "owned": false,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-DOMAIN",
+          "label": "CORP.NEXUSLAB.LOCAL",
+          "kind": "Domain",
+          "highlyPrivileged": true,
+          "owned": false,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-CERTTEMPLATE",
+          "label": "VulnerableWebAuth",
+          "kind": "CertTemplate",
+          "highlyPrivileged": false,
+          "owned": false,
+          "onAttackPath": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "data": {
+          "id": "S-1-JSMITH__Kerberoastable__S-1-SVCSQL",
+          "source": "S-1-JSMITH",
+          "target": "S-1-SVCSQL",
+          "label": "Kerberoastable",
+          "techniqueId": "T1558.003",
+          "cost": 2.0,
+          "detectability": 0.6,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-JSMITH__ASREPRoastable__S-1-SVCBACKUP",
+          "source": "S-1-JSMITH",
+          "target": "S-1-SVCBACKUP",
+          "label": "ASREPRoastable",
+          "techniqueId": "T1558.004",
+          "cost": 1.5,
+          "detectability": 0.5,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-JSMITH__Enroll__S-1-CERTTEMPLATE",
+          "source": "S-1-JSMITH",
+          "target": "S-1-CERTTEMPLATE",
+          "label": "Enroll",
+          "techniqueId": "T1649",
+          "cost": 1.0,
+          "detectability": 0.3,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCSQL__AdminTo__S-1-WS02",
+          "source": "S-1-SVCSQL",
+          "target": "S-1-WS02",
+          "label": "AdminTo",
+          "techniqueId": "T1021.002",
+          "cost": 1.0,
+          "detectability": 0.4,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCSQL__AdminTo__S-1-FS01",
+          "source": "S-1-SVCSQL",
+          "target": "S-1-FS01",
+          "label": "AdminTo",
+          "techniqueId": "T1021.002",
+          "cost": 1.0,
+          "detectability": 0.4,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCSQL__MemberOf__S-1-SQLADMINS",
+          "source": "S-1-SVCSQL",
+          "target": "S-1-SQLADMINS",
+          "label": "MemberOf",
+          "techniqueId": null,
+          "cost": 0.2,
+          "detectability": 0.05,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCBACKUP__AdminTo__S-1-FS01",
+          "source": "S-1-SVCBACKUP",
+          "target": "S-1-FS01",
+          "label": "AdminTo",
+          "techniqueId": "T1021.002",
+          "cost": 1.0,
+          "detectability": 0.4,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SVCBACKUP__MemberOf__S-1-SQLADMINS",
+          "source": "S-1-SVCBACKUP",
+          "target": "S-1-SQLADMINS",
+          "label": "MemberOf",
+          "techniqueId": null,
+          "cost": 0.3,
+          "detectability": 0.1,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-SQLADMINS__GenericAll__S-1-DOMAIN",
+          "source": "S-1-SQLADMINS",
+          "target": "S-1-DOMAIN",
+          "label": "GenericAll",
+          "techniqueId": "T1003.006",
+          "cost": 2.0,
+          "detectability": 0.7,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-DOMAIN__DCSync__S-1-DOMAINADMINS",
+          "source": "S-1-DOMAIN",
+          "target": "S-1-DOMAINADMINS",
+          "label": "DCSync",
+          "techniqueId": "T1003.006",
+          "cost": 0.5,
+          "detectability": 0.3,
+          "onAttackPath": false
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-CERTTEMPLATE__ADCSESC1__S-1-ADMINISTRATOR",
+          "source": "S-1-CERTTEMPLATE",
+          "target": "S-1-ADMINISTRATOR",
+          "label": "ADCSESC1",
+          "techniqueId": "T1649",
+          "cost": 1.0,
+          "detectability": 0.4,
+          "onAttackPath": true
+        }
+      },
+      {
+        "data": {
+          "id": "S-1-ADMINISTRATOR__MemberOf__S-1-DOMAINADMINS",
+          "source": "S-1-ADMINISTRATOR",
+          "target": "S-1-DOMAINADMINS",
+          "label": "MemberOf",
+          "techniqueId": null,
+          "cost": 0.1,
+          "detectability": 0.0,
+          "onAttackPath": false
+        }
+      }
+    ]
+  }
+}

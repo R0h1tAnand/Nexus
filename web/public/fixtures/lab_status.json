@@ -1,0 +1,6 @@
+{
+  "vagrant_available": false,
+  "terraform_available": false,
+  "vagrant_dir_exists": true,
+  "terraform_dir_exists": true
+}

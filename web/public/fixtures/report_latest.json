@@ -1,0 +1,1051 @@
+{
+  "report_id": "report-fd0d77f58e",
+  "run_id": "run-3407b20ec7",
+  "scenario_name": "Assumed Breach: Foothold to Domain Admin",
+  "generated_at": "2026-12-30 09:25:22.328644+00:00",
+  "disclaimer": "Results below are illustrative output of a lab run against bundled fixtures or a disposable lab environment. They are not a claim about any production environment's actual security posture.",
+  "scorecard": [
+    {
+      "assessment": "Initial foothold",
+      "result": "Successful",
+      "detail": "Assumed-breach start: Assumed Breach: Foothold to Domain Admin"
+    },
+    {
+      "assessment": "Domain enumeration",
+      "result": "Completed",
+      "detail": "3/3 discovery steps succeeded"
+    },
+    {
+      "assessment": "Privilege escalation",
+      "result": "Successful",
+      "detail": "3/3 credential-access/privesc steps succeeded"
+    },
+    {
+      "assessment": "Lateral movement",
+      "result": "Successful",
+      "detail": "5/6 lateral-movement techniques succeeded (T1021.001 blocked)"
+    },
+    {
+      "assessment": "Endpoint telemetry",
+      "result": "Captured",
+      "detail": "17 technique executions evaluated for telemetry"
+    },
+    {
+      "assessment": "SIEM detection",
+      "result": "Partially successful",
+      "detail": "8/17 techniques detected or alerted (47.1% coverage)"
+    },
+    {
+      "assessment": "Detection gaps",
+      "result": "6 identified",
+      "detail": "T1482 (discover-trusts), T1550.003 (ptt-lateral), T1047 (lateral-wmi), T1021.001 (lateral-rdp), T1021.003 (lateral-dcom), T1098 (rbcd-abuse)"
+    },
+    {
+      "assessment": "Remediation recommendations",
+      "result": "Generated",
+      "detail": "5 attack-path remediations + 6 detection-gap recommendations"
+    }
+  ],
+  "attack_coverage_pct": 94.1,
+  "detection_coverage_pct": 47.1,
+  "mean_mttd_seconds": 25.4,
+  "findings": [
+    {
+      "finding_id": "finding-discover-domain-accounts",
+      "title": "Account Discovery: Domain Account (T1087.002) \u2014 Detected",
+      "severity": "info",
+      "technique_id": "T1087.002",
+      "tactic": "discovery",
+      "description": "Matched: Domain Account Enumeration via net.exe / PowerShell AD Cmdlets. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:22.327837+00:00",
+        "Detected at: 2026-12-30T09:25:23.327714+00:00 (MTTD 1.0s)",
+        "Matched Sigma rules: win_ad_user_enum_net_commands"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-discover-network",
+      "title": "Remote System Discovery (T1018) \u2014 Forwarded",
+      "severity": "low",
+      "technique_id": "T1018",
+      "tactic": "discovery",
+      "description": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:28.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure zeek:conn, suricata:alert is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-discover-trusts",
+      "title": "Domain Trust Discovery (T1482) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1482",
+      "tactic": "discovery",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:39.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4662 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-kerberoast",
+      "title": "Steal or Forge Kerberos Tickets: Kerberoasting (T1558.003) \u2014 Alerted",
+      "severity": "info",
+      "technique_id": "T1558.003",
+      "tactic": "credential-access",
+      "description": "Matched: Kerberoasting - RC4 TGS Request for Service Account.",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:44.327837+00:00",
+        "Detected at: 2026-12-30T09:26:14.327714+00:00 (MTTD 30.0s)",
+        "Matched Sigma rules: win_kerberoasting_rc4_tgs",
+        "Alert IDs: wazuh-4821"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-asrep-roast",
+      "title": "Steal or Forge Kerberos Tickets: AS-REP Roasting (T1558.004) \u2014 Detected",
+      "severity": "info",
+      "technique_id": "T1558.004",
+      "tactic": "credential-access",
+      "description": "Matched: AS-REP Roasting - Kerberos Pre-Authentication Disabled. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:51.327837+00:00",
+        "Detected at: 2026-12-30T09:26:21.327714+00:00 (MTTD 30.0s)",
+        "Matched Sigma rules: win_asrep_roasting_no_preauth"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-dcsync-assessment",
+      "title": "OS Credential Dumping: DCSync (T1003.006) \u2014 Detected",
+      "severity": "info",
+      "technique_id": "T1003.006",
+      "tactic": "credential-access",
+      "description": "Matched: DCSync - Directory Replication Request from Non-DC Source. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+      "evidence": [
+        "Host: dc01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:57.327837+00:00",
+        "Detected at: 2026-12-30T09:26:57.327714+00:00 (MTTD 60.0s)",
+        "Matched Sigma rules: win_dcsync_replication_request"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-pth-lateral",
+      "title": "Use Alternate Authentication Material: Pass the Hash (T1550.002) \u2014 Alerted",
+      "severity": "info",
+      "technique_id": "T1550.002",
+      "tactic": "lateral-movement",
+      "description": "Matched: Pass-the-Hash - Logon Type 3 with Privileged/Service Account.",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:02.327837+00:00",
+        "Detected at: 2026-12-30T09:26:32.327714+00:00 (MTTD 30.0s)",
+        "Matched Sigma rules: win_pth_logon_type3_admin",
+        "Alert IDs: wazuh-4822"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-ptt-lateral",
+      "title": "Use Alternate Authentication Material: Pass the Ticket (T1550.003) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1550.003",
+      "tactic": "lateral-movement",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:10.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4769, security:4624 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-smb",
+      "title": "Remote Services: SMB/Windows Admin Shares (T1021.002) \u2014 Forwarded",
+      "severity": "low",
+      "technique_id": "T1021.002",
+      "tactic": "lateral-movement",
+      "description": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:17.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:5140, sysmon:3 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-winrm",
+      "title": "Remote Services: Windows Remote Management (T1021.006) \u2014 Detected",
+      "severity": "info",
+      "technique_id": "T1021.006",
+      "tactic": "lateral-movement",
+      "description": "Matched: WinRM Remote PowerShell Session Established. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:21.327837+00:00",
+        "Detected at: 2026-12-30T09:26:39.327714+00:00 (MTTD 18.0s)",
+        "Matched Sigma rules: win_winrm_remote_powershell"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-lateral-wmi",
+      "title": "Windows Management Instrumentation (T1047) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1047",
+      "tactic": "execution",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:26.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure sysmon:1, security:4688 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-rdp",
+      "title": "Remote Services: Remote Desktop Protocol (T1021.001) \u2014 Missed",
+      "severity": "high",
+      "technique_id": "T1021.001",
+      "tactic": "lateral-movement",
+      "description": "No telemetry observed for this technique on this host.",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:32.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4624, security:4778 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-dcom",
+      "title": "Remote Services: Distributed Component Object Model (T1021.003) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1021.003",
+      "tactic": "lateral-movement",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:38.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure sysmon:1, sysmon:17 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-rbcd-abuse",
+      "title": "Account Manipulation (T1098) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1098",
+      "tactic": "persistence",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:43.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:5136, security:4742 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-persistence-scheduled-task",
+      "title": "Scheduled Task/Job: Scheduled Task (T1053.005) \u2014 Alerted",
+      "severity": "info",
+      "technique_id": "T1053.005",
+      "tactic": "persistence",
+      "description": "Matched: Remote Scheduled Task Creation.",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:50.327837+00:00",
+        "Detected at: 2026-12-30T09:27:17.327714+00:00 (MTTD 27.0s)",
+        "Matched Sigma rules: win_scheduled_task_created_remote",
+        "Alert IDs: wazuh-4830"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    },
+    {
+      "finding_id": "finding-collection",
+      "title": "Data from Local System (T1005) \u2014 Forwarded",
+      "severity": "low",
+      "technique_id": "T1005",
+      "tactic": "collection",
+      "description": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:55.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:5145, sysmon:11 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-exfiltration",
+      "title": "Exfiltration Over C2 Channel (T1041) \u2014 Alerted",
+      "severity": "info",
+      "technique_id": "T1041",
+      "tactic": "exfiltration",
+      "description": "Matched: Simulated C2 Beacon / Exfiltration Pattern.",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:27:03.327837+00:00",
+        "Detected at: 2026-12-30T09:27:10.327714+00:00 (MTTD 7.0s)",
+        "Matched Sigma rules: net_c2_beacon_exfil_pattern",
+        "Alert IDs: suricata-9901"
+      ],
+      "recommendation": "No action required \u2014 technique was detected within acceptable MTTD."
+    }
+  ],
+  "gap_findings": [
+    {
+      "finding_id": "finding-discover-trusts",
+      "title": "Domain Trust Discovery (T1482) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1482",
+      "tactic": "discovery",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:25:39.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4662 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-ptt-lateral",
+      "title": "Use Alternate Authentication Material: Pass the Ticket (T1550.003) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1550.003",
+      "tactic": "lateral-movement",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: fs01.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:10.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4769, security:4624 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-wmi",
+      "title": "Windows Management Instrumentation (T1047) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1047",
+      "tactic": "execution",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:26.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure sysmon:1, security:4688 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-rdp",
+      "title": "Remote Services: Remote Desktop Protocol (T1021.001) \u2014 Missed",
+      "severity": "high",
+      "technique_id": "T1021.001",
+      "tactic": "lateral-movement",
+      "description": "No telemetry observed for this technique on this host.",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:32.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:4624, security:4778 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-lateral-dcom",
+      "title": "Remote Services: Distributed Component Object Model (T1021.003) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1021.003",
+      "tactic": "lateral-movement",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:38.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure sysmon:1, sysmon:17 is collected, forwarded, and covered by a tuned detection rule."
+    },
+    {
+      "finding_id": "finding-rbcd-abuse",
+      "title": "Account Manipulation (T1098) \u2014 Logged Only",
+      "severity": "medium",
+      "technique_id": "T1098",
+      "tactic": "persistence",
+      "description": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+      "evidence": [
+        "Host: ws02.corp.nexuslab.local",
+        "Executed at: 2026-12-30T09:26:43.327837+00:00"
+      ],
+      "recommendation": "Close this detection gap: ensure security:5136, security:4742 is collected, forwarded, and covered by a tuned detection rule."
+    }
+  ],
+  "iocs": [
+    {
+      "ioc_type": "hostname",
+      "value": "ws01.corp.nexuslab.local",
+      "context": "Target of discover-domain-accounts"
+    },
+    {
+      "ioc_type": "hostname",
+      "value": "dc01.corp.nexuslab.local",
+      "context": "Target of dcsync-assessment"
+    },
+    {
+      "ioc_type": "hostname",
+      "value": "ws02.corp.nexuslab.local",
+      "context": "Target of pth-lateral"
+    },
+    {
+      "ioc_type": "filename",
+      "value": "nEXcXopv.exe",
+      "context": "pth-lateral"
+    },
+    {
+      "ioc_type": "hostname",
+      "value": "fs01.corp.nexuslab.local",
+      "context": "Target of ptt-lateral"
+    },
+    {
+      "ioc_type": "filename",
+      "value": "C:\\Windows\\Temp\\beacon.exe",
+      "context": "persistence-scheduled-task"
+    }
+  ],
+  "recommendations": [
+    "Close the detection gap for T1482 (Domain Trust Discovery) on ws01.corp.nexuslab.local: Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+    "Close the detection gap for T1550.003 (Use Alternate Authentication Material: Pass the Ticket) on fs01.corp.nexuslab.local: Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+    "Close the detection gap for T1047 (Windows Management Instrumentation) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+    "Close the detection gap for T1021.001 (Remote Services: Remote Desktop Protocol) on ws02.corp.nexuslab.local: No telemetry observed for this technique on this host.",
+    "Close the detection gap for T1021.003 (Remote Services: Distributed Component Object Model) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+    "Close the detection gap for T1098 (Account Manipulation) on ws02.corp.nexuslab.local: Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+    "Remove/restrict 'GenericAll' from S-1-SQLADMINS to S-1-DOMAIN \u2014 present in 2 of 3 discovered attack path(s).",
+    "Remove/restrict 'Enroll' from S-1-JSMITH to S-1-CERTTEMPLATE \u2014 present in 1 of 3 discovered attack path(s).",
+    "Remove/restrict 'ADCSESC1' from S-1-CERTTEMPLATE to S-1-ADMINISTRATOR \u2014 present in 1 of 3 discovered attack path(s).",
+    "Remove/restrict 'ASREPRoastable' from S-1-JSMITH to S-1-SVCBACKUP \u2014 present in 1 of 3 discovered attack path(s).",
+    "Remove/restrict 'MemberOf' from S-1-SVCBACKUP to S-1-SQLADMINS \u2014 present in 1 of 3 discovered attack path(s)."
+  ],
+  "navigator_layer": {
+    "name": "NEXUS \u2014 Assumed Breach: Foothold to Domain Admin",
+    "versions": {
+      "attack": "15",
+      "navigator": "4.9.1",
+      "layer": "4.5"
+    },
+    "domain": "enterprise-attack",
+    "description": "Auto-generated by NEXUS detect/report engine",
+    "techniques": [
+      {
+        "techniqueID": "T1087.002",
+        "score": 80,
+        "comment": "Matched: Domain Account Enumeration via net.exe / PowerShell AD Cmdlets. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "discovery"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1018",
+        "score": 50,
+        "comment": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "discovery"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1482",
+        "score": 25,
+        "comment": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "discovery"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1558.003",
+        "score": 100,
+        "comment": "Matched: Kerberoasting - RC4 TGS Request for Service Account.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "credential-access"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1558.004",
+        "score": 80,
+        "comment": "Matched: AS-REP Roasting - Kerberos Pre-Authentication Disabled. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "credential-access"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1003.006",
+        "score": 80,
+        "comment": "Matched: DCSync - Directory Replication Request from Non-DC Source. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "credential-access"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1550.002",
+        "score": 100,
+        "comment": "Matched: Pass-the-Hash - Logon Type 3 with Privileged/Service Account.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1550.003",
+        "score": 25,
+        "comment": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1021.002",
+        "score": 50,
+        "comment": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1021.006",
+        "score": 80,
+        "comment": "Matched: WinRM Remote PowerShell Session Established. Sigma rule matched but did not escalate to an alert (check alerting thresholds).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1047",
+        "score": 25,
+        "comment": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "execution"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1021.001",
+        "score": 0,
+        "comment": "No telemetry observed for this technique on this host.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1021.003",
+        "score": 25,
+        "comment": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "lateral-movement"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1098",
+        "score": 25,
+        "comment": "Event generated on the host but never reached the SIEM \u2014 a log-forwarding gap (check Windows Event Forwarding / Sysmon-to-SIEM pipeline for this host/event source).",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "persistence"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1053.005",
+        "score": 100,
+        "comment": "Matched: Remote Scheduled Task Creation.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "persistence"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1005",
+        "score": 50,
+        "comment": "Event reached the SIEM but no detection rule fired for it \u2014 a detection-content gap.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "collection"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "False"
+          }
+        ]
+      },
+      {
+        "techniqueID": "T1041",
+        "score": 100,
+        "comment": "Matched: Simulated C2 Beacon / Exfiltration Pattern.",
+        "enabled": true,
+        "metadata": [
+          {
+            "name": "tactic",
+            "value": "exfiltration"
+          },
+          {
+            "name": "executed",
+            "value": "True"
+          },
+          {
+            "name": "detected",
+            "value": "True"
+          }
+        ]
+      }
+    ],
+    "gradient": {
+      "colors": [
+        "#c0313199",
+        "#f6b26b99",
+        "#93c47d99"
+      ],
+      "minValue": 0,
+      "maxValue": 100
+    },
+    "legendItems": [
+      {
+        "label": "Executed, not detected (gap)",
+        "color": "#c03131"
+      },
+      {
+        "label": "Partially detected",
+        "color": "#f6b26b"
+      },
+      {
+        "label": "Fully detected",
+        "color": "#93c47d"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "step_id": "discover-domain-accounts",
+      "name": "Enumerate domain accounts and groups",
+      "technique_id": "T1087.002",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:22.327837+00:00",
+      "finished_at": "2026-12-30T09:25:26.327837+00:00"
+    },
+    {
+      "step_id": "discover-network",
+      "name": "Enumerate reachable hosts and services",
+      "technique_id": "T1018",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:28.327837+00:00",
+      "finished_at": "2026-12-30T09:25:37.327837+00:00"
+    },
+    {
+      "step_id": "discover-trusts",
+      "name": "Enumerate domain trust relationships",
+      "technique_id": "T1482",
+      "tactic": "discovery",
+      "host": "ws01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:39.327837+00:00",
+      "finished_at": "2026-12-30T09:25:42.327837+00:00"
+    },
+    {
+      "step_id": "kerberoast",
+      "name": "Kerberoast service-account SPNs",
+      "technique_id": "T1558.003",
+      "tactic": "credential-access",
+      "host": "ws01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:44.327837+00:00",
+      "finished_at": "2026-12-30T09:25:50.327837+00:00"
+    },
+    {
+      "step_id": "asrep-roast",
+      "name": "AS-REP roast accounts without pre-auth",
+      "technique_id": "T1558.004",
+      "tactic": "credential-access",
+      "host": "ws01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:51.327837+00:00",
+      "finished_at": "2026-12-30T09:25:56.327837+00:00"
+    },
+    {
+      "step_id": "dcsync-assessment",
+      "name": "Assess DCSync (Replicating Directory Changes) permissions",
+      "technique_id": "T1003.006",
+      "tactic": "credential-access",
+      "host": "dc01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:25:57.327837+00:00",
+      "finished_at": "2026-12-30T09:26:01.327837+00:00"
+    },
+    {
+      "step_id": "pth-lateral",
+      "name": "Pass-the-Hash to a second workstation",
+      "technique_id": "T1550.002",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:02.327837+00:00",
+      "finished_at": "2026-12-30T09:26:09.327837+00:00"
+    },
+    {
+      "step_id": "ptt-lateral",
+      "name": "Pass-the-Ticket using the Kerberoasted TGT",
+      "technique_id": "T1550.003",
+      "tactic": "lateral-movement",
+      "host": "fs01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:10.327837+00:00",
+      "finished_at": "2026-12-30T09:26:16.327837+00:00"
+    },
+    {
+      "step_id": "lateral-smb",
+      "name": "Lateral movement via SMB admin shares",
+      "technique_id": "T1021.002",
+      "tactic": "lateral-movement",
+      "host": "fs01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:17.327837+00:00",
+      "finished_at": "2026-12-30T09:26:20.327837+00:00"
+    },
+    {
+      "step_id": "lateral-winrm",
+      "name": "Lateral movement via WinRM",
+      "technique_id": "T1021.006",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:21.327837+00:00",
+      "finished_at": "2026-12-30T09:26:25.327837+00:00"
+    },
+    {
+      "step_id": "lateral-wmi",
+      "name": "Lateral movement / execution via WMI",
+      "technique_id": "T1047",
+      "tactic": "execution",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:26.327837+00:00",
+      "finished_at": "2026-12-30T09:26:31.327837+00:00"
+    },
+    {
+      "step_id": "lateral-rdp",
+      "name": "Lateral movement via RDP",
+      "technique_id": "T1021.001",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "failed",
+      "started_at": "2026-12-30T09:26:32.327837+00:00",
+      "finished_at": "2026-12-30T09:26:37.327837+00:00"
+    },
+    {
+      "step_id": "lateral-dcom",
+      "name": "Lateral movement via DCOM (MMC20.Application)",
+      "technique_id": "T1021.003",
+      "tactic": "lateral-movement",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:38.327837+00:00",
+      "finished_at": "2026-12-30T09:26:42.327837+00:00"
+    },
+    {
+      "step_id": "rbcd-abuse",
+      "name": "Abuse Resource-Based Constrained Delegation",
+      "technique_id": "T1098",
+      "tactic": "persistence",
+      "host": "ws02.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:43.327837+00:00",
+      "finished_at": "2026-12-30T09:26:48.327837+00:00"
+    },
+    {
+      "step_id": "persistence-scheduled-task",
+      "name": "Establish persistence via scheduled task",
+      "technique_id": "T1053.005",
+      "tactic": "persistence",
+      "host": "fs01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:50.327837+00:00",
+      "finished_at": "2026-12-30T09:26:53.327837+00:00"
+    },
+    {
+      "step_id": "collection",
+      "name": "Collect sensitive files from the file server",
+      "technique_id": "T1005",
+      "tactic": "collection",
+      "host": "fs01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:26:55.327837+00:00",
+      "finished_at": "2026-12-30T09:27:01.327837+00:00"
+    },
+    {
+      "step_id": "exfiltration",
+      "name": "Simulate exfiltration over the C2 channel",
+      "technique_id": "T1041",
+      "tactic": "exfiltration",
+      "host": "fs01.corp.nexuslab.local",
+      "status": "success",
+      "started_at": "2026-12-30T09:27:03.327837+00:00",
+      "finished_at": "2026-12-30T09:27:07.327837+00:00"
+    }
+  ],
+  "attack_paths": [
+    {
+      "foothold": "jsmith@corp.nexuslab.local",
+      "high_value_targets": [
+        "Administrator@corp.nexuslab.local",
+        "CORP.NEXUSLAB.LOCAL",
+        "DC01.corp.nexuslab.local",
+        "Domain Admins@corp.nexuslab.local"
+      ],
+      "path_count": 3,
+      "paths": [
+        {
+          "path_id": "path-1",
+          "nodes": [
+            "S-1-JSMITH",
+            "S-1-CERTTEMPLATE",
+            "S-1-ADMINISTRATOR"
+          ],
+          "length": 2,
+          "total_cost": 2.7,
+          "techniques": [
+            "T1649"
+          ]
+        },
+        {
+          "path_id": "path-2",
+          "nodes": [
+            "S-1-JSMITH",
+            "S-1-SVCBACKUP",
+            "S-1-SQLADMINS",
+            "S-1-DOMAIN"
+          ],
+          "length": 3,
+          "total_cost": 5.98,
+          "techniques": [
+            "T1003.006",
+            "T1558.004"
+          ]
+        },
+        {
+          "path_id": "path-3",
+          "nodes": [
+            "S-1-JSMITH",
+            "S-1-SVCSQL",
+            "S-1-SQLADMINS",
+            "S-1-DOMAIN"
+          ],
+          "length": 3,
+          "total_cost": 6.81,
+          "techniques": [
+            "T1003.006",
+            "T1558.003"
+          ]
+        }
+      ],
+      "remediations": [
+        {
+          "recommendation": "Remove/restrict 'GenericAll' from S-1-SQLADMINS to S-1-DOMAIN \u2014 present in 2 of 3 discovered attack path(s).",
+          "paths_removed": 2,
+          "relationship": "GenericAll"
+        },
+        {
+          "recommendation": "Remove/restrict 'Enroll' from S-1-JSMITH to S-1-CERTTEMPLATE \u2014 present in 1 of 3 discovered attack path(s).",
+          "paths_removed": 1,
+          "relationship": "Enroll"
+        },
+        {
+          "recommendation": "Remove/restrict 'ADCSESC1' from S-1-CERTTEMPLATE to S-1-ADMINISTRATOR \u2014 present in 1 of 3 discovered attack path(s).",
+          "paths_removed": 1,
+          "relationship": "ADCSESC1"
+        },
+        {
+          "recommendation": "Remove/restrict 'ASREPRoastable' from S-1-JSMITH to S-1-SVCBACKUP \u2014 present in 1 of 3 discovered attack path(s).",
+          "paths_removed": 1,
+          "relationship": "ASREPRoastable"
+        },
+        {
+          "recommendation": "Remove/restrict 'MemberOf' from S-1-SVCBACKUP to S-1-SQLADMINS \u2014 present in 1 of 3 discovered attack path(s).",
+          "paths_removed": 1,
+          "relationship": "MemberOf"
+        }
+      ]
+    }
+  ]
+}

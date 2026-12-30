@@ -1,0 +1,184 @@
+title: Domain Account Enumeration via net.exe / PowerShell AD Cmdlets
+id: win_ad_user_enum_net_commands
+status: stable
+description: Detects use of net.exe group/user enumeration or Get-ADUser/Get-ADGroup cmdlets against privileged groups, consistent with domain account discovery.
+references:
+    - https://attack.mitre.org/techniques/T1087/002/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.discovery
+    - attack.t1087.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith:
+            - '\net.exe'
+            - '\net1.exe'
+        CommandLine|contains:
+            - 'group "Domain Admins"'
+            - 'group "Enterprise Admins"'
+    selection_ps:
+        CommandLine|contains:
+            - 'Get-ADUser'
+            - 'Get-ADGroupMember'
+    condition: selection or selection_ps
+level: low
+---
+title: Domain Trust Enumeration (nltest / Get-ADTrust)
+id: win_ad_trust_enum
+status: experimental
+description: Detects enumeration of AD domain trust relationships via nltest.exe or Get-ADTrust, often a precursor to cross-domain/cross-forest lateral movement planning.
+references:
+    - https://attack.mitre.org/techniques/T1482/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.discovery
+    - attack.t1482
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\nltest.exe'
+        CommandLine|contains: '/domain_trusts'
+    condition: selection
+level: low
+---
+title: SMB Share Enumeration Sweep Across Subnet
+id: net_smb_enum_sweep
+status: experimental
+description: Detects a single source host making SMB connection attempts to an unusually high number of distinct destination hosts in a short window — consistent with NetExec/CrackMapExec-style network and share discovery sweeps.
+references:
+    - https://attack.mitre.org/techniques/T1018/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.discovery
+    - attack.t1018
+logsource:
+    category: network_connection
+    product: zeek
+detection:
+    selection:
+        proto: smb
+    condition: selection | count(dst_ip) by src_ip > 20 within 60s
+level: medium
+---
+title: Lateral Movement via SMB Admin Shares
+id: win_smb_admin_share_access
+status: stable
+description: Detects access to hidden administrative shares (ADMIN$, C$) commonly used by psexec-style lateral movement tooling.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5140
+        ShareName|endswith:
+            - 'ADMIN$'
+            - 'C$'
+    condition: selection
+level: medium
+---
+title: WinRM Remote PowerShell Session Established
+id: win_winrm_remote_powershell
+status: stable
+description: Detects a successful network logon followed by a WinRM/WSMan remote shell session, consistent with PowerShell Remoting lateral movement.
+references:
+    - https://attack.mitre.org/techniques/T1021/006/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.006
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonProcessName: NTLM
+        LogonType: 3
+        WorkstationName|contains: ''
+    filter_hosts:
+        TargetUserName|startswith: 'svc_'
+    condition: selection and filter_hosts
+level: medium
+---
+title: WMI Remote Process Creation
+id: win_wmi_remote_process_create
+status: experimental
+description: Detects WmiPrvSE.exe spawning a child process shortly after a remote WMI connection — consistent with wmiexec-style lateral movement/execution.
+references:
+    - https://attack.mitre.org/techniques/T1047/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.execution
+    - attack.t1047
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        ParentImage|endswith: '\WmiPrvSE.exe'
+    filter:
+        Image|endswith:
+            - '\wmiprvse.exe'
+            - '\svchost.exe'
+    condition: selection and not filter
+level: medium
+---
+title: RDP Interactive Logon (Type 10) from Service Account
+id: win_rdp_logon_type10
+status: stable
+description: Detects an RDP logon (type 10) for an account naming pattern associated with a service account, which should never have interactive logon rights.
+references:
+    - https://attack.mitre.org/techniques/T1021/001/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 10
+        TargetUserName|startswith: 'svc_'
+    condition: selection
+level: high
+---
+title: DCOM Lateral Movement via MMC Application Class (MMC20.Application)
+id: win_dcom_mmc_lateral_movement
+status: experimental
+description: Detects named-pipe activity consistent with remote DCOM instantiation of the MMC Application COM object, a common fileless lateral-movement technique.
+references:
+    - https://attack.mitre.org/techniques/T1021/003/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.lateral-movement
+    - attack.t1021.003
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    selection:
+        EventID: 17
+        PipeName|contains: 'MMC20'
+    condition: selection
+level: high

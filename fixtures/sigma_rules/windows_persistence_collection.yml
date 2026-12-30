@@ -1,0 +1,149 @@
+title: Resource-Based Constrained Delegation - msDS-AllowedToActOnBehalfOfOtherIdentity Write
+id: win_rbcd_msds_allowedtoactonbehalf_write
+status: experimental
+description: Detects a write to the msDS-AllowedToActOnBehalfOfOtherIdentity attribute on a computer object, the primitive abused to configure Resource-Based Constrained Delegation for privilege escalation / persistence. Rarely monitored in practice.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: 'msDS-AllowedToActOnBehalfOfOtherIdentity'
+    condition: selection
+level: high
+---
+title: Remote Scheduled Task Creation
+id: win_scheduled_task_created_remote
+status: stable
+description: Detects creation of a new scheduled task (4698) where the creating session originated from a remote logon, consistent with remote persistence tooling (schtasks via SMB/WinRM).
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.persistence
+    - attack.execution
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+    condition: selection
+level: medium
+---
+title: Mass File Access on a Sensitive File Share
+id: win_mass_file_access_fileshare
+status: experimental
+description: Detects an unusually high number of distinct file-open events (5145) by a single account against a single share in a short window, consistent with automated collection/staging (e.g. NetExec --spider).
+references:
+    - https://attack.mitre.org/techniques/T1005/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.collection
+    - attack.t1005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+    condition: selection | count() by SubjectUserName, ShareName > 10 within 60s
+level: medium
+---
+title: AD CS Certificate Template Enumeration
+id: win_adcs_template_enum
+status: experimental
+description: Detects enumeration of AD CS certificate templates and their security descriptors, consistent with Certify/Certipy-style ADCS misconfiguration discovery.
+references:
+    - https://attack.mitre.org/techniques/T1649/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.credential-access
+    - attack.t1649
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID:
+            - 4886
+            - 4887
+    condition: selection
+level: low
+---
+title: AD CS ESC1 - Certificate Request with Attacker-Controlled SAN/UPN
+id: win_adcs_esc1_san_mismatch
+status: experimental
+description: Detects a certificate request (4887) where the requested UPN/SAN belongs to a privileged account but the requesting identity does not — the ESC1 certificate-template-misconfiguration abuse pattern.
+references:
+    - https://attack.mitre.org/techniques/T1649/
+    - https://posts.specterops.io/certified-pre-owned-d95910965cd2
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.privilege-escalation
+    - attack.t1649
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4887
+        RequestedUPN|contains: 'administrator'
+    condition: selection
+level: critical
+---
+title: PKINIT Certificate-Based Logon Anomaly
+id: win_pkinit_certificate_logon_anomaly
+status: experimental
+description: Detects a TGT request using certificate-based pre-authentication (PKINIT) for a highly privileged UPN, consistent with authenticating using a forged/abused ADCS certificate.
+references:
+    - https://attack.mitre.org/techniques/T1550/003/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.defense-evasion
+    - attack.t1550.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        PreAuthType: 'PKINIT'
+        CertificateUPN|contains: 'administrator'
+    condition: selection
+level: critical
+---
+title: Simulated C2 Beacon / Exfiltration Pattern
+id: net_c2_beacon_exfil_pattern
+status: experimental
+description: Network-layer signature for periodic beacon-like TLS connections immediately followed by a data transfer, consistent with C2 check-in and exfiltration over the C2 channel.
+references:
+    - https://attack.mitre.org/techniques/T1041/
+author: NEXUS
+date: 2026/01/15
+tags:
+    - attack.exfiltration
+    - attack.command-and-control
+    - attack.t1041
+logsource:
+    product: suricata
+    category: alert
+detection:
+    selection:
+        signature|contains: 'C2 Beacon'
+    condition: selection
+level: high

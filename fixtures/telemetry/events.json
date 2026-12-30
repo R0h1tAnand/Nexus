@@ -1,0 +1,75 @@
+[
+  {"source": "sysmon", "event_id": "1", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:00Z", "offset_seconds": 1,
+   "raw": {"technique_id": "T1087.002", "Image": "C:\\Windows\\System32\\net.exe", "CommandLine": "net group \"Domain Admins\" /domain"},
+   "forwarded": true, "sigma_matches": ["win_ad_user_enum_net_commands"]},
+
+  {"source": "zeek", "event_id": "conn", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:06Z", "offset_seconds": 12,
+   "raw": {"technique_id": "T1018", "resp_hosts": 24, "proto": "smb"},
+   "forwarded": true, "sigma_matches": []},
+
+  {"source": "security", "event_id": "4662", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:17Z", "offset_seconds": 18,
+   "raw": {"technique_id": "T1482", "ObjectType": "trustedDomain"},
+   "forwarded": false, "sigma_matches": []},
+
+  {"source": "security", "event_id": "4769", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:22Z", "offset_seconds": 52,
+   "raw": {"technique_id": "T1558.003", "TicketEncryptionType": "0x17", "ServiceName": "MSSQLSvc/fs01", "_logged_on": "dc01.corp.nexuslab.local", "_note": "4769 is generated on the DC; host reflects the SIEM's client-address enrichment back to the requesting workstation."},
+   "forwarded": true, "sigma_matches": ["win_kerberoasting_rc4_tgs"], "alert_ids": ["wazuh-4821"]},
+
+  {"source": "security", "event_id": "4768", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:29Z", "offset_seconds": 59,
+   "raw": {"technique_id": "T1558.004", "PreAuthType": "none", "_logged_on": "dc01.corp.nexuslab.local"},
+   "forwarded": true, "sigma_matches": ["win_asrep_roasting_no_preauth"]},
+
+  {"source": "security", "event_id": "4662", "host": "dc01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:35Z", "offset_seconds": 95,
+   "raw": {"technique_id": "T1003.006", "Properties": "Replicating Directory Changes All"},
+   "forwarded": true, "sigma_matches": ["win_dcsync_replication_request"]},
+
+  {"source": "security", "event_id": "4624", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:41Z", "offset_seconds": 70,
+   "raw": {"technique_id": "T1550.002", "LogonType": "3", "TargetUserName": "svc_sql"},
+   "forwarded": true, "sigma_matches": ["win_pth_logon_type3_admin"], "alert_ids": ["wazuh-4822"]},
+  {"source": "sysmon", "event_id": "1", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:42Z", "offset_seconds": 71,
+   "raw": {"technique_id": "T1550.002", "Image": "C:\\Windows\\nEXcXopv.exe"},
+   "forwarded": true, "sigma_matches": ["win_pth_logon_type3_admin"], "alert_ids": ["wazuh-4822"]},
+
+  {"source": "security", "event_id": "4769", "host": "fs01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:48Z", "offset_seconds": 49,
+   "raw": {"technique_id": "T1550.003", "ServiceName": "cifs/fs01"},
+   "forwarded": false, "sigma_matches": []},
+
+  {"source": "security", "event_id": "5140", "host": "fs01.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:55Z", "offset_seconds": 65,
+   "raw": {"technique_id": "T1021.002", "ShareName": "\\\\FS01\\ADMIN$"},
+   "forwarded": true, "sigma_matches": []},
+
+  {"source": "security", "event_id": "4624", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:01:59Z", "offset_seconds": 77,
+   "raw": {"technique_id": "T1021.006", "LogonType": "3", "AuthenticationPackageName": "Negotiate", "LogonProcessName": "NTLM"},
+   "forwarded": true, "sigma_matches": ["win_winrm_remote_powershell"]},
+
+  {"source": "sysmon", "event_id": "1", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:04Z", "offset_seconds": 65,
+   "raw": {"technique_id": "T1047", "Image": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe"},
+   "forwarded": false, "sigma_matches": []},
+
+  {"source": "sysmon", "event_id": "17", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:16Z", "offset_seconds": 77,
+   "raw": {"technique_id": "T1021.003", "PipeName": "\\MMC20.Application"},
+   "forwarded": false, "sigma_matches": []},
+
+  {"source": "security", "event_id": "5136", "host": "ws02.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:21Z", "offset_seconds": 82,
+   "raw": {"technique_id": "T1098", "AttributeLDAPDisplayName": "msDS-AllowedToActOnBehalfOfOtherIdentity", "TargetObject": "CN=FS01,CN=Computers,DC=corp,DC=nexuslab,DC=local", "_logged_on": "dc01.corp.nexuslab.local"},
+   "forwarded": false, "sigma_matches": []},
+
+  {"source": "security", "event_id": "4698", "host": "fs01.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:28Z", "offset_seconds": 115,
+   "raw": {"technique_id": "T1053.005", "TaskName": "\\WinUpdateCheck"},
+   "forwarded": true, "sigma_matches": ["win_scheduled_task_created_remote"], "alert_ids": ["wazuh-4830"]},
+
+  {"source": "security", "event_id": "5145", "host": "fs01.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:33Z", "offset_seconds": 94,
+   "raw": {"technique_id": "T1005", "ShareName": "\\\\FS01\\Finance$", "FileCount": 3},
+   "forwarded": true, "sigma_matches": []},
+
+  {"source": "suricata", "event_id": "alert", "host": "fs01.corp.nexuslab.local", "timestamp": "2026-11-02T14:02:41Z", "offset_seconds": 108,
+   "raw": {"technique_id": "T1041", "signature": "ET POLICY Possible C2 Beacon Pattern over TLS"},
+   "forwarded": true, "sigma_matches": ["net_c2_beacon_exfil_pattern"], "alert_ids": ["suricata-9901"]},
+
+  {"source": "security", "event_id": "4887", "host": "ws01.corp.nexuslab.local", "timestamp": "2026-11-05T09:10:12Z", "offset_seconds": 20,
+   "raw": {"technique_id": "T1649", "RequestedUPN": "administrator@corp.nexuslab.local", "TemplateName": "VulnerableWebAuth", "_logged_on": "dc01.corp.nexuslab.local (CORP-CA)"},
+   "forwarded": true, "sigma_matches": ["win_adcs_esc1_san_mismatch"], "alert_ids": ["wazuh-5102"]},
+  {"source": "security", "event_id": "4768", "host": "dc01.corp.nexuslab.local", "timestamp": "2026-11-05T09:10:20Z", "offset_seconds": 28,
+   "raw": {"technique_id": "T1550.003", "PreAuthType": "PKINIT", "CertificateUPN": "administrator@corp.nexuslab.local"},
+   "forwarded": true, "sigma_matches": ["win_pkinit_certificate_logon_anomaly"], "alert_ids": ["wazuh-5103"]}
+]

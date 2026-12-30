@@ -1,0 +1,7 @@
+{
+  "buildCommand": "pnpm build",
+  "framework": "nextjs",
+  "env": {
+    "NEXT_PUBLIC_NEXUS_MODE": "demo"
+  }
+}
